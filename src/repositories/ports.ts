@@ -27,6 +27,11 @@ export interface OrderRepository {
     input: CreateOrderInput,
     actor: { companyId: string; companyName: string }
   ): Promise<OrderRecord>;
+  recordKhaltiPayment(
+    orderId: string,
+    pidx: string,
+    paid: boolean
+  ): Promise<OrderRecord | null>;
 }
 
 export interface QuoteRepository {

@@ -23,7 +23,7 @@ export function CheckoutView({
   const { items, currency, clearCart } = useCart();
   const [mode, setMode] = useState<'order' | 'quote'>(initialMode);
   const [poNumber, setPoNumber] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('BANK_TRANSFER');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('KHALTI');
   const [shippingAddress, setShippingAddress] = useState('');
   const [shippingCity, setShippingCity] = useState('Kathmandu');
   const [notes, setNotes] = useState('');
@@ -76,6 +76,30 @@ export function CheckoutView({
 
       if (!res.ok || !body.ok || !body.data) {
         setErrorMessage(body.error?.message ?? 'Submission failed. Please check your inputs.');
+        return;
+      }
+
+      // If buyer selected Khalti, initiate server-side Khalti ePayment v2 session & redirect
+      if (mode === 'order' && paymentMethod === 'KHALTI') {
+        const payRes = await fetch('/api/payments/khalti/initiate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId: body.data.id }),
+        });
+        const payBody = (await payRes.json()) as {
+          ok: boolean;
+          data?: { paymentUrl: string };
+          error?: { message: string };
+        };
+        if (!payRes.ok || !payBody.ok || !payBody.data?.paymentUrl) {
+          setErrorMessage(
+            payBody.error?.message ??
+              'Order created, but failed to start Khalti checkout. Pay from your Order History.'
+          );
+          return;
+        }
+        clearCart();
+        window.location.href = payBody.data.paymentUrl;
         return;
       }
 

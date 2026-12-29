@@ -281,6 +281,8 @@ export function createSupabaseRepositories(): CommerceRepositories {
         poNumber: (row.po_number as string | null) ?? null,
         status: row.status as OrderRecord['status'],
         paymentMethod: row.payment_method as OrderRecord['paymentMethod'],
+        paymentStatus: (row.payment_status as OrderRecord['paymentStatus']) ?? 'unpaid',
+        khaltiPidx: (row.khalti_pidx as string | null) ?? null,
         shippingAddress: row.shipping_address as string,
         shippingCity: row.shipping_city as string,
         notes: (row.notes as string | null) ?? null,
@@ -332,6 +334,27 @@ export function createSupabaseRepositories(): CommerceRepositories {
         throw new Error('Order created but could not be reloaded.');
       }
       return created;
+    },
+
+    async recordKhaltiPayment(
+      orderId: string,
+      pidx: string,
+      paid: boolean
+    ): Promise<OrderRecord | null> {
+      const supabase = await createSupabaseServerClient();
+      const { error } = await supabase
+        .from('orders')
+        .update({
+          khalti_pidx: pidx,
+          payment_status: paid ? 'paid' : 'failed',
+          ...(paid ? { status: 'confirmed', paid_at: new Date().toISOString() } : {}),
+        })
+        .eq('id', orderId);
+
+      if (error) {
+        throw new Error(`Failed to record Khalti payment: ${error.message}`);
+      }
+      return orders.getOrderById(orderId);
     },
   };
 

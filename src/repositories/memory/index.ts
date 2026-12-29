@@ -32,7 +32,7 @@ function getStore(): MemoryStoreState {
       companies: structuredClone(SEED_COMPANIES),
       orders: structuredClone(SEED_ORDERS),
       quotes: structuredClone(SEED_QUOTES),
-      orderSeq: 1002,
+      orderSeq: 1003,
       quoteSeq: 5002,
     };
   }
@@ -157,6 +157,8 @@ export function createMemoryRepositories(): CommerceRepositories {
         poNumber: input.poNumber?.trim() || null,
         status: 'pending_payment',
         paymentMethod: input.paymentMethod,
+        paymentStatus: input.paymentMethod === 'KHALTI' ? 'pending' : 'unpaid',
+        khaltiPidx: null,
         shippingAddress: input.shippingAddress,
         shippingCity: input.shippingCity,
         notes: input.notes?.trim() || null,
@@ -179,6 +181,20 @@ export function createMemoryRepositories(): CommerceRepositories {
 
       store.orders.unshift(order);
       return order;
+    },
+    async recordKhaltiPayment(
+      orderId: string,
+      pidx: string,
+      paid: boolean
+    ): Promise<OrderRecord | null> {
+      const target = getStore().orders.find((o) => o.id === orderId);
+      if (!target) return null;
+      target.khaltiPidx = pidx;
+      target.paymentStatus = paid ? 'paid' : 'failed';
+      if (paid && target.status === 'pending_payment') {
+        target.status = 'confirmed';
+      }
+      return { ...target };
     },
   };
 
