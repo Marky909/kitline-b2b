@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetroKit B2B — B.Sc. CSIT Sixth Semester E-Commerce Project Report</title>
+  <style>
+    @page { size: A4; margin: 18mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      color: #111827;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 24px 0 60px;
+      line-height: 1.6;
+      font-size: 11.5pt;
+    }
+    .toolbar {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      gap: 8px;
+    }
+    .toolbar button {
+      background: #0a0a0a;
+      color: #d4ff00;
+      border: 2px solid #0a0a0a;
+      padding: 10px 18px;
+      font-family: Arial, sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .toolbar button:hover { background: #d4ff00; color: #0a0a0a; }
+    .page {
+      max-width: 210mm;
+      margin: 0 auto 24px;
+      background: #ffffff;
+      padding: 22mm 20mm;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    .cover {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 255mm;
+      border: 3px double #111827;
+      padding: 18mm 14mm;
+    }
+    .cover h1 { font-size: 26pt; letter-spacing: 0.04em; margin: 8px 0; }
+    .cover h2 { font-size: 14pt; font-weight: 600; margin: 4px 0; color: #374151; }
+    .cover .project-title {
+      font-size: 28pt;
+      font-weight: 800;
+      margin: 18px 0 6px;
+      padding: 14px;
+      border-top: 2px solid #111827;
+      border-bottom: 2px solid #111827;
+    }
+    .cover .badge {
+      display: inline-block;
+      background: #d4ff00;
+      border: 2px solid #0a0a0a;
+      padding: 4px 12px;
+      font-family: Arial, sans-serif;
+      font-weight: 700;
+      font-size: 10pt;
+      letter-spacing: 0.1em;
+    }
+    h1.chapter {
+      font-size: 18pt;
+      border-bottom: 2px solid #111827;
+      padding-bottom: 6px;
+      margin-top: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    h2 { font-size: 13.5pt; margin-top: 22px; color: #0a0a0a; }
+    h3 { font-size: 11.5pt; margin-top: 14px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      font-size: 9.5pt;
+    }
+    th, td {
+      border: 1px solid #374151;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f3f4f6; font-weight: 700; }
+    .diagram-box {
+      border: 1px solid #d1d5db;
+      background: #fafafa;
+      padding: 12px;
+      margin: 14px 0 6px;
+      text-align: center;
+      overflow-x: auto;
+      break-inside: avoid;
+    }
+    .caption {
+      font-size: 9.5pt;
+      font-style: italic;
+      color: #4b5563;
+      text-align: center;
+      margin: 4px 0 18px;
+    }
+    pre {
+      background: #f4f4f5;
+      border-left: 3px solid #0a0a0a;
+      padding: 10px 12px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.8pt;
+      overflow-x: auto;
+      break-inside: avoid;
+    }
+    code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; }
+    .sig-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 48px;
+      text-align: center;
+      font-size: 10pt;
+    }
+    .sig-line { border-top: 1px solid #111827; padding-top: 6px; }
+    .break { page-break-after: always; }
+    a { color: #0f172a; }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .toolbar { display: none !important; }
+      .page { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+      .cover { min-height: 258mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <!-- COVER PAGE -->
+  <section class="page break">
+    <div class="cover">
+      <div>
+        <h1>TRIBHUVAN UNIVERSITY</h1>
+        <h2>Institute of Science and Technology</h2>
+        <p style="margin-top:10px;"><strong>Department of Computer Science and Information Technology</strong><br/>[College Name — Tribhuvan University Affiliated Campus]</p>
+      </div>
+
+      <div>
+        <span class="badge">B.Sc. CSIT · SIXTH SEMESTER · E-COMMERCE PROJECT REPORT</span>
+        <div class="project-title">RETROKIT B2B</div>
+        <h2 style="font-size:13pt;">A Full-Stack Neo-Brutalist B2B Wholesale Retro Jersey E-Commerce Platform</h2>
+        <p style="font-size:10pt; margin-top:14px;">
+          <strong>Live:</strong> <a href="https://kitline-b2b.vercel.app">https://kitline-b2b.vercel.app</a><br/>
+          <strong>GitHub:</strong> <a href="https://github.com/Marky909/kitline-b2b">https://github.com/Marky909/kitline-b2b</a>
+        </p>
+      </div>
+
+      <div>
+        <p style="margin-bottom:8px;"><strong>SUBMITTED BY</strong></p>
+        <table style="max-width:420px; margin:0 auto 20px;">
+          <thead><tr><th>S.N.</th><th>Name</th><th>Roll No.</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><strong>Mark Dangal</strong></td><td>80010314</td></tr>
+            <tr><td>2</td><td><strong>Ashok Kumar Yadav</strong></td><td>80010295</td></tr>
+            <tr><td>3</td><td><strong>Nishant Nepal</strong></td><td>80010321</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:10.5pt;"><strong>Submitted To:</strong> [Supervisor Name, Designation]<br/><strong>Date:</strong> December 2026</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FRONT MATTER -->
+  <section class="page break">
+    <h1 class="chapter">Recommendation &amp; Approval</h1>
+    <h2>Supervisor Recommendation</h2>
+    <p>
+      I hereby recommend that this project report entitled <strong>&ldquo;RetroKit B2B: A Full-Stack Neo-Brutalist B2B Wholesale Retro Jersey E-Commerce Platform&rdquo;</strong>, prepared under my supervision by <strong>Mark Dangal (80010314)</strong>, <strong>Ashok Kumar Yadav (80010295)</strong>, and <strong>Nishant Nepal (80010321)</strong> in partial fulfillment of the requirements for the <strong>Sixth Semester B.Sc. CSIT (E-Commerce)</strong> course, be processed for further evaluation.
+    </p>
+    <div style="margin-top:42px; width:240px;">
+      <div class="sig-line"><strong>[Supervisor Name]</strong><br/>Project Supervisor, Dept. of CSIT</div>
+    </div>
+
+    <h2 style="margin-top:40px;">Certificate of Approval</h2>
+    <p>
+      The undersigned certify that they have read and recommended to the Department of Computer Science and Information Technology for acceptance the project report entitled <strong>&ldquo;RetroKit B2B&rdquo;</strong> submitted by the team above.
+    </p>
+    <div class="sig-grid">
+      <div class="sig-line"><strong>[Supervisor Name]</strong><br/>Project Supervisor</div>
+      <div class="sig-line"><strong>[HOD Name]</strong><br/>Head of Department</div>
+      <div class="sig-line"><strong>[External Examiner]</strong><br/>External Examiner</div>
+    </div>
+
+    <h2 style="margin-top:44px;">Acknowledgement</h2>
+    <p>
+      We sincerely thank the Department of Computer Science and Information Technology and our supervisor for their guidance and support throughout the design, development, testing, and deployment of <strong>RetroKit B2B</strong>. We also thank our peers who tested the mobile experience across Samsung, Redmi, and iPhone viewports and the open-source teams behind Next.js, React, TypeScript, Tailwind CSS, Supabase, PostgreSQL, Vitest, and Vercel.
+    </p>
+
+    <h2 style="margin-top:28px;">Abstract</h2>
+    <p>
+      <strong>RetroKit B2B</strong> is a custom full-stack B2B wholesale retro football jersey e-commerce platform built with Next.js 15.5.31, TypeScript (<code>strict</code>), Tailwind CSS, and Supabase PostgreSQL (<code>ap-south-1</code>). It provides <strong>six-tier variable bulk pricing</strong> (<code>10 / 50 / 100 / 200 / 500 / 1,000+</code> pcs), <strong>fully gated wholesale access</strong> enforced via UI and PostgreSQL Row-Level Security (RLS), a dynamic slide-over Cart Drawer with Bulk Variant Matrix and CSV import, a <strong>linear 4-step payment flow</strong> (Khalti ePayment v2 sandbox/live, COD, Bank Transfer, Net-30) with pseudo confirmation email receipts, <strong>subtle analytics-free SEO</strong>, and <strong>three explainable rule-based recommenders</strong>. The application passes 18 Vitest unit tests, GitHub Actions CI, and is live at <a href="https://kitline-b2b.vercel.app">https://kitline-b2b.vercel.app</a>.
+    </p>
+  </section>
+
+  <!-- CHAPTER 1 & 2 -->
+  <section class="page break">
+    <h1 class="chapter">Chapter 1: Introduction</h1>
+    <h2>1.1 Background &amp; Problem Statement</h2>
+    <p>
+      While retail football jersey buyers enjoy polished storefronts like Retro Kit Nepal, wholesale B2B buyers (shops, clubs, distributors) still rely on manual chat negotiation, static PDFs, and single-size checkout flows. <strong>RetroKit B2B</strong> solves these bottlenecks with automated 6-tier bulk pricing, multi-size matrix ordering, strict price gating, atomic stock reservation, and explainable recommendations.
+    </p>
+    <h2>1.2 Objectives</h2>
+    <ul>
+      <li>Build a custom full-stack B2B platform without an off-the-shelf CMS or ad-tracking analytics.</li>
+      <li>Implement 6-tier purely quantity-based pricing (<code>10</code>–<code>1,000+</code> pcs) with MOQ and 13% VAT enforcement.</li>
+      <li>Protect wholesale pricing with company approval and PostgreSQL RLS inside a non-exposed <code>private</code> schema.</li>
+      <li>Deliver a linear 4-step payment pipeline with Khalti v2, COD, and pseudo confirmation email receipts.</li>
+      <li>Implement three transparent rule-based recommenders and subtle, analytics-free SEO.</li>
+    </ul>
+
+    <div class="diagram-box">
+      <div class="mermaid">
+flowchart LR
+    P1["1. Requirements"] --> P2["2. Architecture & ADRs"]
+    P2 --> P3["3. Schema & RLS"]
+    P3 --> P4["4. Domain & UI"]
+    P4 --> P5["5. Tests & QA"]
+    P5 --> P6["6. CI/CD & Vercel"]
+      </div>
+    </div>
+    <p class="caption">Figure 1.1: Iterative SDLC workflow followed for RetroKit B2B.</p>
+
+    <h1 class="chapter" style="margin-top:28px;">Chapter 2: Syllabus &amp; Requirements</h1>
+    <table>
+      <thead><tr><th>Syllabus Item</th><th>RetroKit B2B Implementation</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Server &amp; Client Scripting</td><td>Next.js 15 RSC + REST API routes + React 19 Client Components</td><td>Done</td></tr>
+        <tr><td>Categories &amp; Filters</td><td>12 jerseys, 60 SKUs, 6 leagues, 4 collections, 4 eras, 4 kit types</td><td>Done</td></tr>
+        <tr><td>Shopping Cart &amp; Checkout</td><td>Slide-over Cart Drawer, Quick Add, Bulk Matrix, CSV import, MOQ &amp; VAT</td><td>Done</td></tr>
+        <tr><td>Payment Gateways</td><td>Khalti ePayment v2 (sandbox/live) + COD + Bank Transfer + Net-30</td><td>Done</td></tr>
+        <tr><td>SEO Optimization</td><td>Metadata API, JSON-LD <code>Product</code>, <code>sitemap.xml</code>, <code>robots.txt</code></td><td>Subtle (no pixels)</td></tr>
+        <tr><td>Recommendation System</td><td>3 rule-based algorithms (zero ML / zero tracking)</td><td>Done</td></tr>
+        <tr><td>CMS / GA / FB Analytics</td><td>Skipped intentionally per project requirements</td><td>Skipped</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">Table 2.1: Alignment with B.Sc. CSIT Sixth Semester E-Commerce syllabus.</p>
+  </section>
+
+  <!-- CHAPTER 3: DIAGRAMS -->
+  <section class="page break">
+    <h1 class="chapter">Chapter 3: System Design &amp; Architecture</h1>
+    <div class="diagram-box">
+      <div class="mermaid">
+flowchart TB
+    Buyer["Wholesale Buyer\n(Desktop / Mobile PWA)"] --> Edge["Next.js 15.5.31 App Router\n(RSC + Middleware + API)"]
+    Admin["Admin User"] --> Edge
+    Edge --> Domain["Pure Domain Layer\nPricing · Recommenders · FSM · CSV · Zod"]
+    Edge --> Repos["Repository Adapters\n(supabase | memory)"]
+    Edge --> Khalti["Khalti ePayment v2"]
+    Repos --> DB["Supabase PostgreSQL (ap-south-1)\n10 Tables · Private RLS · Atomic RPCs"]
+      </div>
+    </div>
+    <p class="caption">Figure 3.1: Layered full-stack architecture diagram.</p>
+
+    <div class="diagram-box">
+      <div class="mermaid">
+erDiagram
+    COMPANIES ||--o{ PROFILES : employs
+    COMPANIES ||--o{ ORDERS : places
+    COMPANIES ||--o{ QUOTES : requests
+    PRODUCTS ||--o{ PRODUCT_VARIANTS : has
+    PRODUCTS ||--o{ PRICE_TIERS : defines
+    ORDERS ||--o{ ORDER_ITEMS : contains
+    QUOTES ||--o{ QUOTE_ITEMS : contains
+    PRODUCT_VARIANTS ||--o{ ORDER_ITEMS : references
+    PRODUCTS {
+      uuid id PK
+      text slug UK
+      text title
+      text category
+      text image_url
+      int moq
+    }
+    ORDERS {
+      uuid id PK
+      text order_number UK
+      order_status status
+      payment_method payment_method
+      payment_status payment_status
+      numeric total_npr
+    }
+    PRICE_TIERS {
+      uuid id PK
+      int min_qty
+      int max_qty
+      numeric unit_price_npr
+    }
+      </div>
+    </div>
+    <p class="caption">Figure 3.2: Simplified PostgreSQL Entity-Relationship (ER) diagram.</p>
+
+    <div class="diagram-box">
+      <div class="mermaid">
+flowchart LR
+    S1["1. Cart & MOQ\n(/cart)"] --> S2["2. PO & Shipping\n(/checkout)"]
+    S2 -->|"Khalti"| S3["3. Payment Auth\n(/payment/khalti/sandbox)"]
+    S2 -->|"COD / Bank"| S4["4. Email Receipt\n+ VAT Invoice"]
+    S3 -->|"Lookup Verify"| S4
+      </div>
+    </div>
+    <p class="caption">Figure 3.3: Linear 4-step payment pipeline and pseudo email confirmation.</p>
+
+    <div class="diagram-box">
+      <div class="mermaid">
+flowchart TB
+    Target["Viewed Jersey"]
+    Target --> A1["1. Similar Archive Kits\n+3 League · +2 Collection · +2 Era · +1 Cut"]
+    Target --> A2["2. Comparable Margin Band\n0.6*|ΔMargin| + 0.4*|ΔPrice|"]
+    Target --> A3["3. Frequently Ordered Together\norder_items Co-Occurrence + Fallback"]
+      </div>
+    </div>
+    <p class="caption">Figure 3.4: Three deterministic, explainable recommendation algorithms.</p>
+  </section>
+
+  <!-- CHAPTER 4 & 5 -->
+  <section class="page">
+    <h1 class="chapter">Chapter 4: Implementation &amp; Verification</h1>
+    <h2>4.1 Key Test &amp; QA Results</h2>
+    <table>
+      <thead><tr><th>Check / Suite</th><th>Coverage</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Vitest Unit Suite</td><td>18 tests across pricing, recommenders, FSMs, CSV &amp; Zod</td><td><strong>100% PASS</strong></td></tr>
+        <tr><td>TypeScript &amp; ESLint</td><td><code>strict</code> + <code>noUncheckedIndexedAccess</code> + ESLint 9</td><td><strong>0 Errors</strong></td></tr>
+        <tr><td>Production Build &amp; CI</td><td>23 Next.js routes on GitHub Actions &amp; Vercel</td><td><strong>READY / GREEN</strong></td></tr>
+        <tr><td>Mobile Responsiveness</td><td>Samsung (<code>360×800</code>) &amp; iPhone/Redmi (<code>390×844</code>)</td><td><strong>0px Overflow</strong></td></tr>
+        <tr><td>Live Health Check</td><td><code>https://kitline-b2b.vercel.app/api/health</code></td><td><strong>200 OK (supabase)</strong></td></tr>
+        <tr><td>Media &amp; Console QA</td><td>9 studio photos + 3 monogram posters</td><td><strong>0 Errors / 0 404s</strong></td></tr>
+      </tbody>
+    </table>
+    <p class="caption">Table 4.1: Automated testing and live production verification summary.</p>
+
+    <h2>4.2 Deployment &amp; Repository Pipeline</h2>
+    <div class="diagram-box">
+      <div class="mermaid">
+flowchart LR
+    Git["git push main"] --> GH["GitHub: Marky909/kitline-b2b"]
+    GH --> CI["GitHub Actions CI"]
+    GH --> VC["Vercel Production"]
+    VC --> Live["kitline-b2b.vercel.app"]
+    Live --> SB["Supabase (ap-south-1)"]
+      </div>
+    </div>
+    <p class="caption">Figure 4.1: Automated CI/CD and production hosting pipeline.</p>
+
+    <h1 class="chapter" style="margin-top:26px;">Chapter 5: Conclusion &amp; Future Work</h1>
+    <p>
+      <strong>RetroKit B2B</strong> demonstrates a complete, production-ready B2B wholesale e-commerce platform combining clean SDLC engineering, strict multi-tenant RLS security, 6-tier bulk pricing, dynamic carting, linear Khalti/COD payment with pseudo email confirmation, subtle analytics-free SEO, and three transparent rule-based recommenders.
+    </p>
+    <p><strong>Future Enhancements:</strong> Live Khalti merchant key activation, real transactional SMTP emails (Resend/Brevo), direct Supabase Storage uploads in <code>/admin</code>, multi-warehouse fulfillment, and Playwright E2E tests in CI.</p>
+
+    <h2 style="margin-top:22px;">Team Members</h2>
+    <table>
+      <thead><tr><th>S.N.</th><th>Full Name</th><th>Roll No.</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Mark Dangal</td><td>80010314</td></tr>
+        <tr><td>2</td><td>Ashok Kumar Yadav</td><td>80010295</td></tr>
+        <tr><td>3</td><td>Nishant Nepal</td><td>80010321</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:9.5pt; color:#4b5563; margin-top:16px;">
+      Full Markdown report with complete SQL migrations, code snippets, API catalog, and references is available in <code>docs/report/PROJECT-REPORT.md</code>.
+    </p>
+  </section>
+
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+  </script>
+</body>
+</html>

@@ -82,6 +82,8 @@ npm run verify     # typecheck + lint + test + build
 | [docs/04-design-system.md](./docs/04-design-system.md) | Colors, typography, layout & accessibility |
 | [docs/05-sdlc-and-testing.md](./docs/05-sdlc-and-testing.md) | Branching, DoD, testing & ops runbook |
 | [docs/06-recommendations-and-seo.md](./docs/06-recommendations-and-seo.md) | The 3 recommenders, Khalti v2 flow & SEO |
+| [docs/report/PROJECT-REPORT.md](./docs/report/PROJECT-REPORT.md) | Full TU B.Sc. CSIT academic report (diagram-rich) |
+| [docs/report/PRINTABLE-REPORT.html](./docs/report/PRINTABLE-REPORT.html) | Print-to-PDF formatted academic report |
 | [docs/adr/](./docs/adr/) | Architecture Decision Records (`0001`–`0004`) |
 
 ---
