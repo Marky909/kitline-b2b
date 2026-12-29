@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Lock } from 'lucide-react';
+import { ArrowUpRight, Lock, ShoppingBag } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useCart } from '@/components/cart/cart-context';
 import { calculateRetailMarginPercent } from '@/domain/pricing';
@@ -16,7 +16,7 @@ export function ProductCard({
   product: Product;
   canViewPrices?: boolean;
 }) {
-  const { currency } = useCart();
+  const { currency, upsertLines } = useCart();
   const [imgFailed, setImgFailed] = useState(false);
 
   const lowestTier = product.priceTiers.reduce<number>(
@@ -26,6 +26,39 @@ export function ProductCard({
   const maxMargin = calculateRetailMarginPercent(product.msrpNpr, lowestTier);
   const totalStock = product.variants.reduce((sum, v) => sum + v.stockQty, 0);
   const showImage = Boolean(product.imageUrl) && !imgFailed;
+
+  function handleQuickAdd(e: React.MouseEvent<HTMLButtonElement>) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const available = product.variants.filter((v) => v.stockQty > 0);
+    if (available.length === 0) return;
+
+    // Smart balanced starter pack (meets MOQ cleanly across sizes)
+    const target = Math.max(product.moq, 10);
+    const perSize = Math.floor(target / available.length);
+    let remainder = target - perSize * available.length;
+
+    const lines = available
+      .map((v) => {
+        const extra = remainder > 0 ? 1 : 0;
+        if (remainder > 0) remainder -= 1;
+        const qty = Math.min(v.stockQty, perSize + extra);
+        return {
+          productId: product.id,
+          variantId: v.id,
+          sku: v.sku,
+          title: product.title,
+          size: v.size,
+          quantity: qty,
+        };
+      })
+      .filter((l) => l.quantity > 0);
+
+    if (lines.length > 0) {
+      upsertLines(lines, true);
+    }
+  }
 
   return (
     <Link
@@ -73,13 +106,30 @@ export function ProductCard({
           )}
         </div>
 
-        {/* Bottom Hover Slide Bar */}
-        <div className="absolute inset-x-0 bottom-0 bg-foreground text-background group-hover:bg-accent group-hover:text-accent-foreground border-t-2 border-foreground px-3 py-2.5 flex items-center justify-between transition-colors">
-          <span className="font-display font-bold text-xs uppercase tracking-[0.16em]">
-            {canViewPrices ? 'OPEN BULK MATRIX' : 'VIEW SPECS & APPLY'}
-          </span>
-          <ArrowUpRight className="w-4 h-4" />
-        </div>
+        {/* Bottom Action Bar (Quick Add for approved buyers, View Specs for guests) */}
+        {canViewPrices ? (
+          <div className="absolute inset-x-0 bottom-0 grid grid-cols-2 border-t-2 border-foreground">
+            <button
+              type="button"
+              onClick={handleQuickAdd}
+              className="bg-accent text-accent-foreground hover:bg-foreground hover:text-background px-2.5 py-2.5 flex items-center justify-center gap-1.5 font-display font-bold text-[11px] uppercase tracking-[0.12em] transition-colors"
+            >
+              <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+              +{product.moq} RUN
+            </button>
+            <div className="bg-foreground text-background group-hover:bg-background group-hover:text-foreground border-l-2 border-foreground px-2.5 py-2.5 flex items-center justify-center gap-1 font-display font-bold text-[11px] uppercase tracking-[0.12em] transition-colors">
+              MATRIX
+              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+            </div>
+          </div>
+        ) : (
+          <div className="absolute inset-x-0 bottom-0 bg-foreground text-background group-hover:bg-accent group-hover:text-accent-foreground border-t-2 border-foreground px-3 py-2.5 flex items-center justify-between transition-colors">
+            <span className="font-display font-bold text-xs uppercase tracking-[0.14em]">
+              VIEW SPECS & APPLY
+            </span>
+            <ArrowUpRight className="w-4 h-4" />
+          </div>
+        )}
       </div>
 
       {/* Metadata */}

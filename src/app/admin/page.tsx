@@ -1,4 +1,5 @@
 import { AdminCompanyActions } from '@/components/admin/company-actions';
+import { AdminAddProductForm } from '@/components/admin/add-product-form';
 import { Badge } from '@/components/ui/badge';
 import { formatCurrency } from '@/lib/format';
 import { getRepositories } from '@/repositories';
@@ -112,6 +113,9 @@ export default async function AdminConsolePage() {
           </table>
         </div>
       </section>
+
+      {/* Dynamic Catalog Manager */}
+      <AdminAddProductForm />
 
       {/* Full Catalog Overview */}
       <section className="space-y-4">

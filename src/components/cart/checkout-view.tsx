@@ -15,9 +15,11 @@ import { formatCurrency } from '@/lib/format';
 export function CheckoutView({
   products,
   initialMode,
+  khaltiLive = false,
 }: {
   products: Product[];
   initialMode: 'order' | 'quote';
+  khaltiLive?: boolean;
 }) {
   const router = useRouter();
   const { items, currency, clearCart } = useCart();
@@ -253,7 +255,14 @@ export function CheckoutView({
                         className="mt-1"
                       />
                       <div>
-                        <p className="font-display font-bold text-xs uppercase">{pm.label}</p>
+                        <p className="font-display font-bold text-xs uppercase flex flex-wrap items-center gap-1.5">
+                          <span>{pm.label}</span>
+                          {pm.value === 'KHALTI' && (
+                            <span className="border border-foreground px-1.5 py-0.5 text-[9px] bg-background">
+                              {khaltiLive ? 'LIVE GATEWAY' : 'SANDBOX MODE'}
+                            </span>
+                          )}
+                        </p>
                         <p className="text-[11px] text-muted-foreground">{pm.description}</p>
                       </div>
                     </label>

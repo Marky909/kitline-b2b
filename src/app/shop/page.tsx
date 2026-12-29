@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { ProductCard } from '@/components/product/product-card';
+import { MobileFilterWrapper } from '@/components/shop/mobile-filter-toggle';
 import type { CatalogFilter } from '@/domain/types';
 import { getSessionActor } from '@/lib/auth/session';
 import { getRepositories } from '@/repositories';
@@ -107,8 +108,8 @@ export default async function ShopPage({
       </div>
 
       <div className="brutal-container py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Sidebar Filters */}
-        <aside className="lg:col-span-3 space-y-5">
+        {/* Sidebar Filters (collapsible on mobile for Samsung/Redmi/iPhone) */}
+        <MobileFilterWrapper activeCount={activeFilterCount}>
           <form action="/shop" method="GET" className="border-2 border-foreground p-4 space-y-3">
             <label
               htmlFor="catalog-search"
@@ -223,7 +224,7 @@ export default async function ShopPage({
               ))}
             </div>
           </div>
-        </aside>
+        </MobileFilterWrapper>
 
         {/* Product Grid */}
         <section className="lg:col-span-9 space-y-5">

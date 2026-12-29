@@ -132,7 +132,7 @@ export function BulkMatrix({
       return;
     }
 
-    upsertLines(lines);
+    upsertLines(lines, true);
     setFeedback(`Added ${totalQty} pcs across ${lines.length} SKU(s) to your order cart.`);
   }
 
@@ -254,7 +254,7 @@ export function BulkMatrix({
                         type="button"
                         aria-label={`Decrease ${variant.size}`}
                         onClick={() => setVariantQty(variant.id, qty - 1, variant.stockQty)}
-                        className="w-8 h-8 border-2 border-foreground bg-background hover:bg-accent flex items-center justify-center"
+                        className="w-10 h-10 sm:w-8 sm:h-8 border-2 border-foreground bg-background hover:bg-accent flex items-center justify-center"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
@@ -271,13 +271,13 @@ export function BulkMatrix({
                             variant.stockQty
                           )
                         }
-                        className="w-16 h-8 border-2 border-foreground text-center font-mono font-bold tabular-nums rounded-none focus:outline-none focus:bg-accent/20"
+                        className="w-14 sm:w-16 h-10 sm:h-8 border-2 border-foreground text-center font-mono font-bold tabular-nums rounded-none focus:outline-none focus:bg-accent/20"
                       />
                       <button
                         type="button"
                         aria-label={`Increase ${variant.size}`}
                         onClick={() => setVariantQty(variant.id, qty + 1, variant.stockQty)}
-                        className="w-8 h-8 border-2 border-foreground bg-background hover:bg-accent flex items-center justify-center"
+                        className="w-10 h-10 sm:w-8 sm:h-8 border-2 border-foreground bg-background hover:bg-accent flex items-center justify-center"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>

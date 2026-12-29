@@ -17,7 +17,7 @@ const NAV_ITEMS = [
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const { totalUnits, currency, setCurrency } = useCart();
+  const { totalUnits, currency, setCurrency, openDrawer } = useCart();
 
   return (
     <header className="sticky top-0 z-40 bg-background border-b-2 border-foreground no-print">
@@ -36,12 +36,12 @@ export function SiteHeader() {
       </div>
 
       {/* Main Nav Bar */}
-      <div className="brutal-container h-16 flex items-center justify-between gap-4">
+      <div className="brutal-container h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
         <Link
           href="/"
-          className="font-display font-bold text-2xl tracking-[0.06em] uppercase flex items-center gap-2 shrink-0"
+          className="font-display font-bold text-lg sm:text-2xl tracking-[0.05em] uppercase flex items-center gap-1.5 sm:gap-2 shrink-0 whitespace-nowrap"
         >
-          <span className="bg-accent border-2 border-foreground px-1.5 py-0.5 text-xs tracking-[0.14em]">
+          <span className="bg-accent border-2 border-foreground px-1.5 py-0.5 text-[10px] sm:text-xs tracking-[0.12em]">
             B2B
           </span>
           <span>{BRAND_CONFIG.name}</span>
@@ -80,7 +80,7 @@ export function SiteHeader() {
             id="currency-select"
             value={currency}
             onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-            className="hidden sm:block h-9 border-2 border-foreground bg-background px-2.5 pr-6 font-display font-bold text-xs uppercase tracking-[0.12em] rounded-none cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus:bg-accent"
+            className="hidden sm:block h-9 min-w-[78px] border-2 border-foreground bg-background px-2 font-display font-bold text-xs uppercase tracking-[0.1em] rounded-none cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus:bg-accent"
           >
             <option value="NPR">NPR</option>
             <option value="USD">USD</option>
@@ -94,14 +94,15 @@ export function SiteHeader() {
             APPLY
           </Link>
 
-          <Link
-            href="/cart"
-            className="inline-flex h-9 items-center gap-2 px-3.5 border-2 border-foreground bg-foreground text-background hover:bg-accent hover:text-accent-foreground font-display font-bold text-xs uppercase tracking-[0.15em] transition-colors whitespace-nowrap shrink-0"
-            aria-label={`Order Cart with ${totalUnits} units`}
+          <button
+            type="button"
+            onClick={openDrawer}
+            className="inline-flex h-9 items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 border-2 border-foreground bg-foreground text-background hover:bg-accent hover:text-accent-foreground font-display font-bold text-xs uppercase tracking-[0.14em] transition-colors whitespace-nowrap shrink-0"
+            aria-label={`Open Order Cart with ${totalUnits} units`}
           >
-            <ShoppingBag className="w-4 h-4" />
+            <ShoppingBag className="w-4 h-4 shrink-0" />
             <span className="tabular-nums">CART ({totalUnits})</span>
-          </Link>
+          </button>
         </div>
       </div>
     </header>

@@ -10,6 +10,7 @@ export default async function CheckoutPage({
   const initialMode = sp.mode === 'quote' ? 'quote' : 'order';
   const repos = getRepositories();
   const products = await repos.catalog.listProducts();
+  const khaltiLive = Boolean(process.env.KHALTI_SECRET_KEY);
 
   return (
     <div className="brutal-container py-10 space-y-6">
@@ -19,7 +20,7 @@ export default async function CheckoutPage({
           {initialMode === 'quote' ? 'Submit Formal RFQ' : 'PO Checkout'}
         </h1>
       </div>
-      <CheckoutView products={products} initialMode={initialMode} />
+      <CheckoutView products={products} initialMode={initialMode} khaltiLive={khaltiLive} />
     </div>
   );
 }
