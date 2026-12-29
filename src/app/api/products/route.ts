@@ -16,6 +16,7 @@ export async function GET(request: Request) {
     const filter: CatalogFilter = {
       q: searchParams.get('q') ?? undefined,
       category: searchParams.get('category') ?? undefined,
+      collection: searchParams.get('collection') ?? undefined,
       era: searchParams.get('era') ?? undefined,
       kitType: searchParams.get('kitType') ?? undefined,
       size: searchParams.get('size') ?? undefined,

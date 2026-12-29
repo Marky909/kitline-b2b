@@ -68,6 +68,7 @@ export default async function ProductDetailPage({
     name: product.title,
     description: product.description,
     category: product.category,
+    image: product.imageUrl ?? undefined,
     brand: { '@type': 'Brand', name: BRAND_CONFIG.name },
     sku: product.variants[0]?.sku ?? product.slug,
   };
@@ -94,23 +95,27 @@ export default async function ProductDetailPage({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Visual Gallery & Specs */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="relative aspect-square border-2 border-foreground overflow-hidden flex items-center justify-center">
-            <div
-              className="absolute inset-0"
-              style={{
-                background: `linear-gradient(150deg, ${product.accentColor} 0%, #0A0A0A 100%)`,
-              }}
-            />
-            <div
-              className="absolute inset-0 opacity-15"
-              style={{
-                backgroundImage:
-                  'repeating-linear-gradient(0deg, #fff 0, #fff 1px, transparent 1px, transparent 32px), repeating-linear-gradient(90deg, #fff 0, #fff 1px, transparent 1px, transparent 32px)',
-              }}
-            />
-            <span className="relative font-display font-bold text-7xl text-white tracking-[0.06em] -rotate-6 select-none">
-              {product.monogram}
-            </span>
+          <div className="relative aspect-[3/4] border-2 border-foreground bg-muted overflow-hidden flex items-center justify-center">
+            {product.imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={product.imageUrl}
+                alt={`${product.title} — studio flat-lay`}
+                className="w-full h-full object-cover object-center"
+              />
+            ) : (
+              <>
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background: `linear-gradient(150deg, ${product.accentColor} 0%, #0A0A0A 100%)`,
+                  }}
+                />
+                <span className="relative font-display font-bold text-7xl text-white tracking-[0.06em] -rotate-6 select-none">
+                  {product.monogram}
+                </span>
+              </>
+            )}
             <div className="absolute top-4 left-4 flex gap-2">
               {product.badges.map((badge) => (
                 <Badge key={badge} variant={badge.includes('MOQ') ? 'accent' : 'dark'}>

@@ -14,8 +14,12 @@ describe('domain/recommendations', () => {
     const recs = getSimilarKitRecommendations(arsenal, SEED_PRODUCTS, 3);
     expect(recs).toHaveLength(3);
     expect(recs.some((r) => r.product.id === arsenal.id)).toBe(false);
-    // Man Utd 98 shares Premier League (+3) and Legends Vault (+2)
-    expect(recs[0]?.product.id).toBe('prod-utd-98');
+    // Both Liverpool 2005 (PL+3, 2000s+2) and Man Utd 1998 (PL+3, Legends Vault+2) score 5
+    expect(recs[0]?.score).toBe(5);
+    expect(recs[1]?.score).toBe(5);
+    expect(recs.map((r) => r.product.id)).toEqual(
+      expect.arrayContaining(['prod-lfc-05', 'prod-utd-98'])
+    );
   });
 
   it('returns comparable margin band jerseys excluding target', () => {

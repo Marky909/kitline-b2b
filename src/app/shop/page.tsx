@@ -5,8 +5,24 @@ import type { CatalogFilter } from '@/domain/types';
 import { getSessionActor } from '@/lib/auth/session';
 import { getRepositories } from '@/repositories';
 
-const CATEGORIES = ['all', 'Premier League', 'La Liga', 'Serie A', 'International'];
-const ERAS = ['all', '1990s', '2000s', '2010s'];
+const CATEGORIES = [
+  'all',
+  'Premier League',
+  'La Liga',
+  'Serie A',
+  'Bundesliga',
+  'Ligue 1',
+  'International',
+];
+const COLLECTIONS = [
+  'all',
+  'Legends Vault',
+  'World Cup Archive',
+  'Centenary Drop',
+  'Modern Icons',
+];
+const KIT_TYPES = ['all', 'Home', 'Away', 'Third', 'Special'];
+const ERAS = ['all', '1980s', '1990s', '2000s', '2010s'];
 const SIZES = ['all', 'S', 'M', 'L', 'XL', 'XXL'];
 
 export default async function ShopPage({
@@ -23,6 +39,8 @@ export default async function ShopPage({
   const filter: CatalogFilter = {
     q: pick('q'),
     category: pick('category') ?? 'all',
+    collection: pick('collection') ?? 'all',
+    kitType: pick('kitType') ?? 'all',
     era: pick('era') ?? 'all',
     size: pick('size') ?? 'all',
     sort: (pick('sort') as CatalogFilter['sort']) ?? 'featured',
@@ -42,12 +60,24 @@ export default async function ShopPage({
     const merged = { ...filter, ...overrides };
     if (merged.q) params.set('q', merged.q);
     if (merged.category && merged.category !== 'all') params.set('category', merged.category);
+    if (merged.collection && merged.collection !== 'all')
+      params.set('collection', merged.collection);
+    if (merged.kitType && merged.kitType !== 'all') params.set('kitType', merged.kitType);
     if (merged.era && merged.era !== 'all') params.set('era', merged.era);
     if (merged.size && merged.size !== 'all') params.set('size', merged.size);
     if (merged.sort && merged.sort !== 'featured') params.set('sort', merged.sort);
     const qs = params.toString();
     return qs ? `/shop?${qs}` : '/shop';
   }
+
+  const activeFilterCount = [
+    filter.q,
+    filter.category !== 'all' ? filter.category : null,
+    filter.collection !== 'all' ? filter.collection : null,
+    filter.kitType !== 'all' ? filter.kitType : null,
+    filter.era !== 'all' ? filter.era : null,
+    filter.size !== 'all' ? filter.size : null,
+  ].filter(Boolean).length;
 
   return (
     <div>
@@ -59,16 +89,26 @@ export default async function ShopPage({
               Home / Wholesale Catalog
             </p>
             <h1 className="font-display font-bold uppercase text-4xl md:text-5xl">
-              Wholesale SKUs
+              Wholesale Jerseys
             </h1>
           </div>
-          <Badge variant="dark">{products.length} Products Ready</Badge>
+          <div className="flex items-center gap-2">
+            {activeFilterCount > 0 && (
+              <Link
+                href="/shop"
+                className="border-2 border-foreground px-3 py-1 font-display font-bold text-xs uppercase bg-background hover:bg-accent"
+              >
+                Clear ({activeFilterCount})
+              </Link>
+            )}
+            <Badge variant="dark">{products.length} Products Ready</Badge>
+          </div>
         </div>
       </div>
 
       <div className="brutal-container py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Sidebar Filters */}
-        <aside className="lg:col-span-3 space-y-6">
+        <aside className="lg:col-span-3 space-y-5">
           <form action="/shop" method="GET" className="border-2 border-foreground p-4 space-y-3">
             <label
               htmlFor="catalog-search"
@@ -80,20 +120,20 @@ export default async function ShopPage({
               id="catalog-search"
               name="q"
               defaultValue={filter.q ?? ''}
-              placeholder="e.g. ACM07 or Milan"
+              placeholder="e.g. ACM07 or Juventus"
               className="w-full border-2 border-foreground px-3 py-2 text-xs font-mono rounded-none"
             />
             <button
               type="submit"
               className="w-full bg-foreground text-background py-2 font-display font-bold text-xs uppercase tracking-[0.14em] hover:bg-accent hover:text-accent-foreground transition-colors"
             >
-              Filter Catalog
+              Search Catalog
             </button>
           </form>
 
-          <div className="border-2 border-foreground p-4 space-y-3">
+          <div className="border-2 border-foreground p-4 space-y-2.5">
             <h2 className="font-display font-bold text-xs uppercase tracking-[0.14em]">
-              Category
+              League / Category
             </h2>
             <div className="flex flex-col gap-1.5">
               {CATEGORIES.map((cat) => (
@@ -104,13 +144,51 @@ export default async function ShopPage({
                     filter.category === cat ? 'bg-accent' : 'bg-background hover:bg-muted'
                   }`}
                 >
-                  {cat === 'all' ? 'All Categories' : cat}
+                  {cat === 'all' ? 'All Leagues' : cat}
                 </Link>
               ))}
             </div>
           </div>
 
-          <div className="border-2 border-foreground p-4 space-y-3">
+          <div className="border-2 border-foreground p-4 space-y-2.5">
+            <h2 className="font-display font-bold text-xs uppercase tracking-[0.14em]">
+              Collection
+            </h2>
+            <div className="flex flex-col gap-1.5">
+              {COLLECTIONS.map((col) => (
+                <Link
+                  key={col}
+                  href={buildUrl({ collection: col })}
+                  className={`px-2.5 py-1.5 border-2 border-foreground text-xs uppercase font-bold ${
+                    filter.collection === col ? 'bg-accent' : 'bg-background hover:bg-muted'
+                  }`}
+                >
+                  {col === 'all' ? 'All Collections' : col}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="border-2 border-foreground p-4 space-y-2.5">
+            <h2 className="font-display font-bold text-xs uppercase tracking-[0.14em]">
+              Kit Type
+            </h2>
+            <div className="flex flex-wrap gap-1.5">
+              {KIT_TYPES.map((type) => (
+                <Link
+                  key={type}
+                  href={buildUrl({ kitType: type })}
+                  className={`px-2.5 py-1 border-2 border-foreground text-xs font-bold uppercase ${
+                    filter.kitType === type ? 'bg-accent' : 'bg-background hover:bg-muted'
+                  }`}
+                >
+                  {type}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="border-2 border-foreground p-4 space-y-2.5">
             <h2 className="font-display font-bold text-xs uppercase tracking-[0.14em]">Era</h2>
             <div className="flex flex-wrap gap-1.5">
               {ERAS.map((era) => (
@@ -127,7 +205,7 @@ export default async function ShopPage({
             </div>
           </div>
 
-          <div className="border-2 border-foreground p-4 space-y-3">
+          <div className="border-2 border-foreground p-4 space-y-2.5">
             <h2 className="font-display font-bold text-xs uppercase tracking-[0.14em]">
               Size In Stock
             </h2>

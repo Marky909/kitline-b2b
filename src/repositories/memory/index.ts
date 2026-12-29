@@ -57,6 +57,12 @@ function applyFilter(products: Product[], filter?: CatalogFilter): Product[] {
     result = result.filter((p) => p.category.toLowerCase() === filter.category?.toLowerCase());
   }
 
+  if (filter?.collection && filter.collection !== 'all') {
+    result = result.filter(
+      (p) => p.collection.toLowerCase() === filter.collection?.toLowerCase()
+    );
+  }
+
   if (filter?.era && filter.era !== 'all') {
     result = result.filter((p) => p.era === filter.era);
   }

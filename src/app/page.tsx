@@ -11,6 +11,8 @@ const CATEGORIES = [
   { name: 'Premier League', count: 'High-Turn Classics', href: '/shop?category=Premier%20League' },
   { name: 'La Liga', count: 'Collector Drops', href: '/shop?category=La%20Liga' },
   { name: 'Serie A', count: 'Heritage Cuts', href: '/shop?category=Serie%20A' },
+  { name: 'Bundesliga', count: 'German Icons', href: '/shop?category=Bundesliga' },
+  { name: 'Ligue 1', count: 'Streetwear Staples', href: '/shop?category=Ligue%201' },
   { name: 'International', count: 'Tournament Stock', href: '/shop?category=International' },
 ];
 
@@ -156,7 +158,7 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {CATEGORIES.map((cat) => (
             <Link
               key={cat.name}
@@ -184,7 +186,7 @@ export default async function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {featured.slice(0, 4).map((product) => (
+            {featured.slice(0, 8).map((product) => (
               <ProductCard
                 key={product.id}
                 product={product}

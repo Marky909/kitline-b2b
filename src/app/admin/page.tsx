@@ -113,6 +113,69 @@ export default async function AdminConsolePage() {
         </div>
       </section>
 
+      {/* Full Catalog Overview */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display font-bold text-2xl uppercase">
+            Active Wholesale Catalog ({products.length} Jerseys)
+          </h2>
+          <Badge variant="outline">
+            {products.reduce((sum, p) => sum + p.variants.length, 0)} SKUs Total
+          </Badge>
+        </div>
+        <div className="border-2 border-foreground overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="bg-muted border-b-2 border-foreground font-display uppercase tracking-[0.14em]">
+                <th className="p-3">Jersey</th>
+                <th className="p-3">League / Era</th>
+                <th className="p-3">Collection</th>
+                <th className="p-3">Type</th>
+                <th className="p-3 text-right">Stock</th>
+                <th className="p-3 text-right">Media</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y-2 divide-foreground/15">
+              {products.map((p) => {
+                const totalStock = p.variants.reduce((sum, v) => sum + v.stockQty, 0);
+                return (
+                  <tr key={p.id}>
+                    <td className="p-3">
+                      <div className="flex items-center gap-3">
+                        {p.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={p.imageUrl}
+                            alt={p.title}
+                            className="w-10 h-12 object-cover border-2 border-foreground shrink-0 bg-muted"
+                          />
+                        ) : (
+                          <div className="w-10 h-12 border-2 border-foreground bg-foreground text-background flex items-center justify-center font-display font-bold text-[9px] shrink-0">
+                            {p.monogram}
+                          </div>
+                        )}
+                        <span className="font-bold">{p.title}</span>
+                      </div>
+                    </td>
+                    <td className="p-3 whitespace-nowrap">
+                      {p.category} • {p.era}
+                    </td>
+                    <td className="p-3">{p.collection}</td>
+                    <td className="p-3">{p.kitType}</td>
+                    <td className="p-3 text-right font-bold tabular-nums">{totalStock} pcs</td>
+                    <td className="p-3 text-right">
+                      <Badge variant={p.imageUrl ? 'success' : 'outline'}>
+                        {p.imageUrl ? 'PHOTO' : 'POSTER'}
+                      </Badge>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       {/* Low Stock Alert Table */}
       <section className="space-y-4">
         <h2 className="font-display font-bold text-2xl uppercase">Low Stock SKU Alerts</h2>

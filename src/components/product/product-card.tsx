@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Lock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -16,40 +17,57 @@ export function ProductCard({
   canViewPrices?: boolean;
 }) {
   const { currency } = useCart();
+  const [imgFailed, setImgFailed] = useState(false);
+
   const lowestTier = product.priceTiers.reduce<number>(
     (min, tier) => Math.min(min, tier.unitPriceNpr),
     product.baseWholesaleNpr
   );
   const maxMargin = calculateRetailMarginPercent(product.msrpNpr, lowestTier);
   const totalStock = product.variants.reduce((sum, v) => sum + v.stockQty, 0);
+  const showImage = Boolean(product.imageUrl) && !imgFailed;
 
   return (
     <Link
       href={`/product/${product.slug}`}
       className="group border-2 border-foreground bg-background flex flex-col hover:-translate-y-0.5 transition-transform"
     >
-      {/* Visual Poster Block (replace with real photography via Supabase Storage URLs) */}
+      {/* Product Photo (with graceful neo-brutalist fallback) */}
       <div className="relative aspect-[3/4] border-b-2 border-foreground bg-muted overflow-hidden flex items-center justify-center">
-        <div
-          className="absolute inset-0 opacity-90"
-          style={{
-            background: `linear-gradient(155deg, ${product.accentColor} 0%, #0A0A0A 100%)`,
-          }}
-        />
-        <div
-          className="absolute inset-0 opacity-15"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(0deg, #ffffff 0, #ffffff 1px, transparent 1px, transparent 28px), repeating-linear-gradient(90deg, #ffffff 0, #ffffff 1px, transparent 1px, transparent 28px)',
-          }}
-        />
-        <span className="relative font-display font-bold text-6xl text-white/95 tracking-[0.06em] -rotate-6 select-none">
-          {product.monogram}
-        </span>
+        {showImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={product.imageUrl ?? ''}
+            alt={`${product.title} — wholesale retro football jersey`}
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+            className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+          />
+        ) : (
+          <>
+            <div
+              className="absolute inset-0 opacity-90"
+              style={{
+                background: `linear-gradient(155deg, ${product.accentColor} 0%, #0A0A0A 100%)`,
+              }}
+            />
+            <div
+              className="absolute inset-0 opacity-15"
+              style={{
+                backgroundImage:
+                  'repeating-linear-gradient(0deg, #ffffff 0, #ffffff 1px, transparent 1px, transparent 28px), repeating-linear-gradient(90deg, #ffffff 0, #ffffff 1px, transparent 1px, transparent 28px)',
+              }}
+            />
+            <span className="relative font-display font-bold text-6xl text-white/95 tracking-[0.06em] -rotate-6 select-none">
+              {product.monogram}
+            </span>
+          </>
+        )}
 
         {/* Top Badges */}
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           <Badge variant="accent">MOQ {product.moq}</Badge>
+          <Badge variant="dark">{product.kitType}</Badge>
           {canViewPrices && maxMargin > 0 && (
             <Badge variant="dark">UP TO {maxMargin}% MARGIN</Badge>
           )}
@@ -75,6 +93,8 @@ export function ProductCard({
           {product.title}
         </h3>
 
+        <p className="text-[11px] text-muted-foreground">{product.collection}</p>
+
         <div className="mt-auto pt-3 border-t-2 border-foreground/15 flex items-end justify-between gap-2">
           {canViewPrices ? (
             <>
@@ -98,7 +118,7 @@ export function ProductCard({
                 Trade Login for Price
               </span>
               <span className="text-[11px] text-muted-foreground tabular-nums">
-                6 Tiers
+                {totalStock} in stock
               </span>
             </div>
           )}

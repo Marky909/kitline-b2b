@@ -63,6 +63,7 @@ export interface Product {
   badges: string[];
   accentColor: string;
   monogram: string;
+  imageUrl?: string | null;
   isFeatured: boolean;
   isActive: boolean;
   variants: ProductVariant[];
@@ -188,6 +189,7 @@ export interface QuoteRecord {
 export interface CatalogFilter {
   q?: string;
   category?: string;
+  collection?: string;
   era?: string;
   kitType?: string;
   size?: string;

@@ -48,6 +48,7 @@ interface DbProductRow {
   moq: number;
   lead_time_days: number;
   badges: string[];
+  image_url: string | null;
   is_featured: boolean;
   is_active: boolean;
   product_variants?: DbVariantRow[];
@@ -101,6 +102,7 @@ function mapProduct(row: DbProductRow): Product {
     badges: row.badges ?? [],
     accentColor: '#0A0A0A',
     monogram: initials || 'KIT',
+    imageUrl: row.image_url ?? null,
     isFeatured: row.is_featured,
     isActive: row.is_active,
     variants,
@@ -119,6 +121,9 @@ export function createSupabaseRepositories(): CommerceRepositories {
 
       if (filter?.category && filter.category !== 'all') {
         query = query.eq('category', filter.category);
+      }
+      if (filter?.collection && filter.collection !== 'all') {
+        query = query.eq('collection', filter.collection);
       }
       if (filter?.era && filter.era !== 'all') {
         query = query.eq('era', filter.era);
