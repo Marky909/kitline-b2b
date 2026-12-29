@@ -41,17 +41,16 @@ export async function initiateKhaltiPayment(
 
   if (!env.KHALTI_SECRET_KEY) {
     const simulatedPidx = `SIM-KHALTI-${input.orderId}-${Date.now()}`;
-    const callbackUrl = new URL(input.returnUrl);
-    callbackUrl.searchParams.set('pidx', simulatedPidx);
-    callbackUrl.searchParams.set('purchase_order_id', input.orderId);
-    callbackUrl.searchParams.set('status', 'Completed');
-    callbackUrl.searchParams.set('amount', String(amountPaisa));
-    callbackUrl.searchParams.set('simulated', '1');
+    const sandboxUrl = new URL('/payment/khalti/sandbox', input.websiteUrl);
+    sandboxUrl.searchParams.set('pidx', simulatedPidx);
+    sandboxUrl.searchParams.set('orderId', input.orderId);
+    sandboxUrl.searchParams.set('orderNumber', input.orderNumber);
+    sandboxUrl.searchParams.set('amount', String(amountPaisa));
 
     return {
       mode: 'sandbox_simulation',
       pidx: simulatedPidx,
-      paymentUrl: callbackUrl.toString(),
+      paymentUrl: sandboxUrl.toString(),
     };
   }
 

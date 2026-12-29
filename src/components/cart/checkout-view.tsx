@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { CheckCircle2, FileText, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/ui/input';
+import { PaymentStepper } from '@/components/cart/payment-stepper';
+import { EmailReceiptPreview } from '@/components/cart/email-receipt-preview';
 import { useCart } from '@/components/cart/cart-context';
 import { PAYMENT_METHODS } from '@/config/commerce';
 import { calculateCartPricing } from '@/domain/pricing';
@@ -16,10 +18,14 @@ export function CheckoutView({
   products,
   initialMode,
   khaltiLive = false,
+  buyerEmail = 'buyer@retrokit-b2b.example',
+  companyName = 'Wholesale Partner',
 }: {
   products: Product[];
   initialMode: 'order' | 'quote';
   khaltiLive?: boolean;
+  buyerEmail?: string;
+  companyName?: string;
 }) {
   const router = useRouter();
   const { items, currency, clearCart } = useCart();
@@ -34,7 +40,15 @@ export function CheckoutView({
   const [confirmation, setConfirmation] = useState<{
     kind: 'order' | 'quote';
     docNumber: string;
+    paymentMethod: string;
+    paymentStatusLabel: string;
+    subtotalNpr: number;
+    shippingNpr: number;
+    vatNpr: number;
     totalNpr: number;
+    shippingCity: string;
+    shippingAddress: string;
+    timestampIso: string;
     id: string;
   } | null>(null);
 
@@ -110,7 +124,20 @@ export function CheckoutView({
         kind: mode,
         id: body.data.id,
         docNumber: body.data.orderNumber ?? body.data.quoteNumber ?? body.data.id,
+        paymentMethod: mode === 'quote' ? 'RFQ Quote Request' : paymentMethod.replace('_', ' '),
+        paymentStatusLabel:
+          mode === 'quote'
+            ? 'SUBMITTED FOR QUOTE'
+            : paymentMethod === 'COD'
+              ? 'CONFIRMED — PAY ON DELIVERY'
+              : 'PENDING SETTLEMENT',
+        subtotalNpr: pricing.subtotalNpr,
+        shippingNpr: pricing.shippingNpr,
+        vatNpr: pricing.vatNpr,
         totalNpr: body.data.totalNpr,
+        shippingCity: shippingCity || 'Kathmandu',
+        shippingAddress: shippingAddress || 'Warehouse / Store Address',
+        timestampIso: new Date().toISOString(),
       });
     } catch {
       setErrorMessage('Network error submitting your request.');
@@ -121,22 +148,39 @@ export function CheckoutView({
 
   if (confirmation) {
     return (
-      <div className="border-2 border-foreground bg-accent p-8 space-y-4 max-w-2xl">
-        <div className="flex items-center gap-2 font-display font-bold text-3xl uppercase">
-          <CheckCircle2 className="w-8 h-8" />
-          {confirmation.kind === 'order' ? 'Order Confirmed' : 'RFQ Submitted'}
+      <div className="space-y-6 max-w-2xl">
+        <PaymentStepper currentStep={4} />
+
+        <div className="border-2 border-foreground bg-accent p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 font-display font-bold text-2xl sm:text-3xl uppercase">
+            <CheckCircle2 className="w-7 h-7 shrink-0" />
+            {confirmation.kind === 'order' ? 'Order Confirmed' : 'RFQ Submitted'}
+          </div>
+          <span className="font-display font-bold text-lg tabular-nums">
+            {confirmation.docNumber}
+          </span>
         </div>
-        <p className="text-sm">
-          Reference Document: <strong className="tabular-nums">{confirmation.docNumber}</strong>
-        </p>
-        <p className="text-sm">
-          Authoritative Server Total:{' '}
-          <strong className="tabular-nums">{formatCurrency(confirmation.totalNpr, currency)}</strong>
-        </p>
-        <div className="flex flex-wrap gap-3 pt-2">
+
+        <EmailReceiptPreview
+          toEmail={buyerEmail}
+          companyName={companyName}
+          orderNumber={confirmation.docNumber}
+          paymentMethod={confirmation.paymentMethod}
+          paymentRef={confirmation.id}
+          paymentStatusLabel={confirmation.paymentStatusLabel}
+          subtotalNpr={confirmation.subtotalNpr}
+          shippingNpr={confirmation.shippingNpr}
+          vatNpr={confirmation.vatNpr}
+          totalNpr={confirmation.totalNpr}
+          shippingCity={confirmation.shippingCity}
+          shippingAddress={confirmation.shippingAddress}
+          timestampIso={confirmation.timestampIso}
+        />
+
+        <div className="flex flex-wrap gap-3 no-print">
           {confirmation.kind === 'order' ? (
             <Link href={`/account/orders/${confirmation.id}`}>
-              <Button variant="primary">View Proforma / VAT Invoice</Button>
+              <Button variant="primary">Open Full VAT Invoice</Button>
             </Link>
           ) : (
             <Link href="/account/quotes">
@@ -166,7 +210,9 @@ export function CheckoutView({
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+    <div className="space-y-6">
+      <PaymentStepper currentStep={submitting ? 3 : 2} />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
       <form onSubmit={handleSubmit} className="lg:col-span-2 space-y-6">
         {/* Dual Mode Switch */}
         <div className="grid grid-cols-2 border-2 border-foreground">
@@ -347,6 +393,7 @@ export function CheckoutView({
           </div>
         </div>
       </aside>
+      </div>
     </div>
   );
 }
