@@ -80,7 +80,7 @@ export function SiteHeader() {
             id="currency-select"
             value={currency}
             onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-            className="hidden sm:block border-2 border-foreground bg-background px-2 py-2 font-display font-bold text-xs uppercase tracking-[0.12em] rounded-none cursor-pointer focus:outline-none focus:bg-accent"
+            className="hidden sm:block h-9 border-2 border-foreground bg-background px-2.5 pr-6 font-display font-bold text-xs uppercase tracking-[0.12em] rounded-none cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus:bg-accent"
           >
             <option value="NPR">NPR</option>
             <option value="USD">USD</option>
@@ -89,14 +89,14 @@ export function SiteHeader() {
 
           <Link
             href="/register"
-            className="hidden lg:inline-flex items-center px-3.5 py-2 border-2 border-foreground font-display font-bold text-xs uppercase tracking-[0.14em] bg-background hover:bg-foreground hover:text-background transition-colors"
+            className="hidden lg:inline-flex h-9 items-center px-3.5 border-2 border-foreground font-display font-bold text-xs uppercase tracking-[0.14em] bg-background hover:bg-foreground hover:text-background transition-colors whitespace-nowrap shrink-0"
           >
             APPLY
           </Link>
 
           <Link
             href="/cart"
-            className="inline-flex items-center gap-2 px-3.5 py-2 border-2 border-foreground bg-foreground text-background hover:bg-accent hover:text-accent-foreground font-display font-bold text-xs uppercase tracking-[0.15em] transition-colors"
+            className="inline-flex h-9 items-center gap-2 px-3.5 border-2 border-foreground bg-foreground text-background hover:bg-accent hover:text-accent-foreground font-display font-bold text-xs uppercase tracking-[0.15em] transition-colors whitespace-nowrap shrink-0"
             aria-label={`Order Cart with ${totalUnits} units`}
           >
             <ShoppingBag className="w-4 h-4" />
