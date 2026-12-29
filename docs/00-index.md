@@ -21,6 +21,7 @@ flowchart LR
 | Data Model & API Contracts | [03-database-and-api.md](./03-database-and-api.md) | Backend Lead | Baseline v1.0 |
 | UI/UX & Design Tokens | [04-design-system.md](./04-design-system.md) | Design Lead | Baseline v1.0 |
 | SDLC, QA & Operations | [05-sdlc-and-testing.md](./05-sdlc-and-testing.md) | QA / DevOps | Baseline v1.0 |
+| Recommenders, Khalti & SEO | [06-recommendations-and-seo.md](./06-recommendations-and-seo.md) | Tech Lead | Baseline v1.0 |
 
 ## Architecture Decision Records (ADRs)
 

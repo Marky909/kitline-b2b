@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ProductCard } from '@/components/product/product-card';
 import { BRAND_CONFIG } from '@/config/brand';
+import { getSessionActor } from '@/lib/auth/session';
 import { getRepositories } from '@/repositories';
 
 const CATEGORIES = [
@@ -15,7 +16,11 @@ const CATEGORIES = [
 
 export default async function HomePage() {
   const repos = getRepositories();
-  const featured = (await repos.catalog.listProducts({ sort: 'featured' })).slice(0, 4);
+  const [featured, actor] = await Promise.all([
+    repos.catalog.listProducts({ sort: 'featured' }),
+    getSessionActor(),
+  ]);
+  const canViewPrices = Boolean(actor && (actor.role === 'admin' || actor.companyStatus === 'approved'));
 
   return (
     <div>
@@ -54,16 +59,16 @@ export default async function HomePage() {
 
             <div className="grid grid-cols-3 border-2 border-foreground mt-4 max-w-xl divide-x-2 divide-foreground">
               <div className="p-3">
-                <p className="font-display font-bold text-2xl tabular-nums">10+</p>
-                <p className="text-[10px] uppercase text-muted-foreground">Low Entry MOQ</p>
+                <p className="font-display font-bold text-2xl tabular-nums">6 TIERS</p>
+                <p className="text-[10px] uppercase text-muted-foreground">10 → 1,000+ pcs</p>
               </div>
               <div className="p-3 bg-muted">
-                <p className="font-display font-bold text-2xl tabular-nums">45%</p>
-                <p className="text-[10px] uppercase text-muted-foreground">Max Retail Margin</p>
+                <p className="font-display font-bold text-2xl tabular-nums">KHALTI</p>
+                <p className="text-[10px] uppercase text-muted-foreground">+ Cash on Delivery</p>
               </div>
               <div className="p-3">
-                <p className="font-display font-bold text-2xl tabular-nums">NET-30</p>
-                <p className="text-[10px] uppercase text-muted-foreground">Verified Partners</p>
+                <p className="font-display font-bold text-2xl tabular-nums">GATED</p>
+                <p className="text-[10px] uppercase text-muted-foreground">Verified Buyers Only</p>
               </div>
             </div>
           </div>
@@ -74,29 +79,36 @@ export default async function HomePage() {
             </span>
             <div className="relative border-2 border-foreground bg-background p-6 w-full max-w-sm space-y-4">
               <div className="flex items-center justify-between">
-                <Badge variant="dark">LIVE TIER PREVIEW</Badge>
+                <Badge variant="dark">BULK TIER LADDER</Badge>
                 <Badge variant="accent">NPR</Badge>
               </div>
               <h2 className="font-display font-bold text-2xl uppercase">
-                AC Milan 06/07 Retro
+                Quantity-Driven Rates
               </h2>
               <div className="border-2 border-foreground divide-y-2 divide-foreground text-xs">
-                <div className="flex justify-between p-2.5">
-                  <span>10–29 pcs (Starter)</span>
-                  <strong className="tabular-nums">Rs. 1,450/pc</strong>
-                </div>
-                <div className="flex justify-between p-2.5 bg-accent">
-                  <span>30–99 pcs (Boutique)</span>
-                  <strong className="tabular-nums">Rs. 1,275/pc</strong>
-                </div>
-                <div className="flex justify-between p-2.5">
-                  <span>100+ pcs (Carton)</span>
-                  <strong className="tabular-nums">Rs. 1,130/pc</strong>
-                </div>
+                {[
+                  ['10–49 pcs (Starter)', canViewPrices ? 'Base Rate' : 'Trade Login'],
+                  ['50–99 pcs (Retail)', canViewPrices ? '-8% Off Base' : 'Trade Login'],
+                  ['100–199 pcs (Bulk)', canViewPrices ? '-15% Off Base' : 'Trade Login'],
+                  ['200–499 pcs (Wholesale)', canViewPrices ? '-22% Off Base' : 'Trade Login'],
+                  ['500–999 pcs (Distributor)', canViewPrices ? '-30% Off Base' : 'Trade Login'],
+                  ['1,000+ pcs (Factory)', canViewPrices ? '-38% Off Base' : 'Trade Login'],
+                ].map(([label, value], i) => (
+                  <div
+                    key={label}
+                    className={`flex justify-between p-2 ${i === 2 ? 'bg-accent' : ''}`}
+                  >
+                    <span>{label}</span>
+                    <strong className="tabular-nums">{value}</strong>
+                  </div>
+                ))}
               </div>
-              <Link href="/product/ac-milan-2007-athens-retro-home" className="block">
+              <Link
+                href={canViewPrices ? '/product/ac-milan-2007-athens-retro-home' : '/register'}
+                className="block"
+              >
                 <Button variant="primary" size="md" className="w-full">
-                  Open Bulk Size Matrix
+                  {canViewPrices ? 'Open Bulk Size Matrix' : 'Unlock Trade Prices'}
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
@@ -111,7 +123,7 @@ export default async function HomePage() {
           {[
             { icon: Layers, title: 'Bulk Variant Matrix', text: 'Order S–XXL in one unified grid.' },
             { icon: FileSpreadsheet, title: 'CSV Quick Import', text: 'Paste SKU,QTY lists straight to cart.' },
-            { icon: ShieldCheck, title: 'Verified VAT & RLS', text: 'Server-computed totals & invoices.' },
+            { icon: ShieldCheck, title: 'Khalti & COD Ready', text: 'Server-verified Khalti v2 + COD.' },
             { icon: Truck, title: 'Nationwide Dispatch', text: 'Free freight over Rs. 50,000.' },
           ].map((pillar) => {
             const Icon = pillar.icon;
@@ -172,8 +184,12 @@ export default async function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {featured.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {featured.slice(0, 4).map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                canViewPrices={canViewPrices}
+              />
             ))}
           </div>
         </div>
@@ -185,11 +201,11 @@ export default async function HomePage() {
           <div className="space-y-2 max-w-2xl">
             <Badge variant="dark">PARTNER ONBOARDING</Badge>
             <h2 className="font-display font-bold uppercase text-4xl md:text-5xl leading-[0.95]">
-              Ready to Stock Full Size Runs?
+              Ready to Unlock 6-Tier Rates?
             </h2>
             <p className="text-sm">
-              Register your business PAN/VAT ID to unlock Net-30 terms, formal RFQ quoting,
-              and priority restock allocations.
+              Register your business PAN/VAT ID to view wholesale pricing across 10 to 1,000+
+              pcs, request formal RFQs, and check out via Khalti or COD.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">

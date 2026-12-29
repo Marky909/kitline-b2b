@@ -12,6 +12,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and vers
 - Playwright end-to-end tests in CI against ephemeral Supabase stack
 - Multi-warehouse inventory allocation and partial shipment tracking
 
+## [0.2.0] - 2026-12-29
+
+### Changed
+- Rebranded platform to **RetroKit B2B** (`src/config/brand.ts`).
+- Expanded Alibaba-style variable bulk pricing to **6 purely quantity-based tiers**: `10 / 50 / 100 / 200 / 500 / 1,000+` pcs.
+- Enforced **fully gated wholesale pricing**: guests browse catalog specs & MOQ while tier prices and Bulk Matrix unlock only for admin-approved trade accounts.
+
+### Added
+- **Khalti ePayment v2** integration (`src/lib/payments/khalti.ts`, `/api/payments/khalti/initiate`, `/api/payments/khalti/verify`, `/payment/khalti/callback`) alongside required **Cash on Delivery (COD)**.
+- **3 Explainable Rule-Based Recommenders** (`src/domain/recommendations.ts`): *Similar Archive Kits*, *Comparable Margin Band*, and *Frequently Ordered Together* (with unit tests and cold-start fallback).
+- **Subtle, Analytics-Free SEO**: Dynamic Next.js `metadata`, JSON-LD `Product` structured data (omitting gated prices), `src/app/sitemap.ts`, and `src/app/robots.ts`.
+- **Documentation**: Added [docs/06-recommendations-and-seo.md](./docs/06-recommendations-and-seo.md) and expanded README with coursework syllabus alignment.
+
 ## [0.1.0] - 2026-12-28
 
 ### Added

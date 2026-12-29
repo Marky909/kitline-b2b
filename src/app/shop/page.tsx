@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { ProductCard } from '@/components/product/product-card';
 import type { CatalogFilter } from '@/domain/types';
+import { getSessionActor } from '@/lib/auth/session';
 import { getRepositories } from '@/repositories';
 
 const CATEGORIES = ['all', 'Premier League', 'La Liga', 'Serie A', 'International'];
@@ -28,7 +29,13 @@ export default async function ShopPage({
   };
 
   const repos = getRepositories();
-  const products = await repos.catalog.listProducts(filter);
+  const [products, actor] = await Promise.all([
+    repos.catalog.listProducts(filter),
+    getSessionActor(),
+  ]);
+  const canViewPrices = Boolean(
+    actor && (actor.role === 'admin' || actor.companyStatus === 'approved')
+  );
 
   function buildUrl(overrides: Partial<CatalogFilter>) {
     const params = new URLSearchParams();
@@ -179,7 +186,11 @@ export default async function ShopPage({
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
               {products.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  canViewPrices={canViewPrices}
+                />
               ))}
             </div>
           )}

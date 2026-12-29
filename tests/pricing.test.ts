@@ -7,28 +7,40 @@ import {
 } from '@/domain/pricing';
 import { SEED_PRODUCTS } from '@/repositories/memory/seed-data';
 
-describe('domain/pricing', () => {
-  const milan = SEED_PRODUCTS[0]!;
+describe('domain/pricing (6-tier bulk model)', () => {
+  const milan = SEED_PRODUCTS[0]!; // base 1520, tiers: 10/50/100/200/500/1000+
   const catalog = new Map(SEED_PRODUCTS.map((p) => [p.id, p]));
 
-  it('resolves volume tiers across combined variant quantities', () => {
-    expect(resolveActiveTier(milan.priceTiers, milan.baseWholesaleNpr, 12).label).toBe(
-      'Starter Pack'
+  it('defines all 6 flexible Alibaba-style bulk tiers', () => {
+    expect(milan.priceTiers.map((t) => t.minQty)).toEqual([10, 50, 100, 200, 500, 1000]);
+  });
+
+  it('resolves exact unit price across 10, 50, 100, 200, 500, and 1,000+ pcs', () => {
+    expect(resolveActiveTier(milan.priceTiers, milan.baseWholesaleNpr, 10).label).toBe(
+      'Starter (10+)'
     );
-    expect(resolveActiveTier(milan.priceTiers, milan.baseWholesaleNpr, 35).unitPriceNpr).toBe(
-      1275
+    expect(resolveActiveTier(milan.priceTiers, milan.baseWholesaleNpr, 50).label).toBe(
+      'Retail (50+)'
     );
-    expect(resolveActiveTier(milan.priceTiers, milan.baseWholesaleNpr, 105).unitPriceNpr).toBe(
-      1130
+    expect(resolveActiveTier(milan.priceTiers, milan.baseWholesaleNpr, 100).unitPriceNpr).toBe(
+      Math.round(1520 * 0.85)
+    );
+    expect(resolveActiveTier(milan.priceTiers, milan.baseWholesaleNpr, 200).unitPriceNpr).toBe(
+      Math.round(1520 * 0.78)
+    );
+    expect(resolveActiveTier(milan.priceTiers, milan.baseWholesaleNpr, 500).unitPriceNpr).toBe(
+      Math.round(1520 * 0.70)
+    );
+    expect(resolveActiveTier(milan.priceTiers, milan.baseWholesaleNpr, 1200).unitPriceNpr).toBe(
+      Math.round(1520 * 0.62)
     );
   });
 
-  it('reports the next unlockable tier accurately', () => {
-    const next = getNextPriceTier(milan.priceTiers, 22);
-    expect(next).not.toBeNull();
-    expect(next?.tier.label).toBe('Boutique Run');
-    expect(next?.unitsNeeded).toBe(8);
-    expect(getNextPriceTier(milan.priceTiers, 120)).toBeNull();
+  it('reports the next unlockable bulk tier accurately', () => {
+    const next = getNextPriceTier(milan.priceTiers, 160);
+    expect(next?.tier.label).toBe('Wholesale (200+)');
+    expect(next?.unitsNeeded).toBe(40);
+    expect(getNextPriceTier(milan.priceTiers, 1000)).toBeNull();
   });
 
   it('blocks checkout when combined product quantity is below MOQ', () => {
@@ -59,7 +71,7 @@ describe('domain/pricing', () => {
     expect(summary.moqViolations[0]?.shortfall).toBe(3);
   });
 
-  it('computes VAT (13%) and free shipping threshold cleanly', () => {
+  it('computes VAT (13%) and free shipping threshold cleanly at 100 pcs', () => {
     const summary = calculateCartPricing(
       [
         {
@@ -68,18 +80,18 @@ describe('domain/pricing', () => {
           sku: milan.variants[1]!.sku,
           title: milan.title,
           size: 'M',
-          quantity: 50,
+          quantity: 100,
         },
       ],
       catalog
     );
 
-    // 50 * 1275 = 63,750 >= 50,000 free freight
+    // 100 * 1292 = 129,200 >= 50,000 free freight
     expect(summary.isOrderable).toBe(true);
-    expect(summary.subtotalNpr).toBe(63750);
+    expect(summary.subtotalNpr).toBe(129200);
     expect(summary.shippingNpr).toBe(0);
-    expect(summary.vatNpr).toBe(8287.5);
-    expect(summary.totalNpr).toBe(72037.5);
+    expect(summary.vatNpr).toBe(16796);
+    expect(summary.totalNpr).toBe(145996);
     expect(summary.freeShippingRemainingNpr).toBe(0);
   });
 

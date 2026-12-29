@@ -1,9 +1,43 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Clock, Package } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { BulkMatrix } from '@/components/product/bulk-matrix';
+import { RecommendationsSection } from '@/components/product/recommendations-section';
+import { BRAND_CONFIG } from '@/config/brand';
+import {
+  getComparableMarginRecommendations,
+  getFrequentlyOrderedTogether,
+  getSimilarKitRecommendations,
+} from '@/domain/recommendations';
+import { getSessionActor } from '@/lib/auth/session';
 import { getRepositories } from '@/repositories';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const repos = getRepositories();
+  const product = await repos.catalog.getProductBySlug(slug);
+
+  if (!product) {
+    return { title: 'Jersey Not Found' };
+  }
+
+  return {
+    title: `${product.title} — Wholesale Bulk (${product.category})`,
+    description: `${product.description} Available in S–XXL with MOQ ${product.moq} pcs and 6-tier bulk pricing up to 1,000+ units.`,
+    alternates: { canonical: `/product/${product.slug}` },
+    openGraph: {
+      title: `${product.title} | ${BRAND_CONFIG.name}`,
+      description: product.subtitle,
+      type: 'website',
+    },
+  };
+}
 
 export default async function ProductDetailPage({
   params,
@@ -12,14 +46,43 @@ export default async function ProductDetailPage({
 }) {
   const { slug } = await params;
   const repos = getRepositories();
-  const product = await repos.catalog.getProductBySlug(slug);
+  const [product, allProducts, orders, actor] = await Promise.all([
+    repos.catalog.getProductBySlug(slug),
+    repos.catalog.listProducts(),
+    repos.orders.listOrders(),
+    getSessionActor(),
+  ]);
 
   if (!product) {
     notFound();
   }
 
+  const canViewPrices = Boolean(
+    actor && (actor.role === 'admin' || actor.companyStatus === 'approved')
+  );
+
+  // Subtle SEO JSON-LD structured data (intentionally omits gated wholesale prices)
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.title,
+    description: product.description,
+    category: product.category,
+    brand: { '@type': 'Brand', name: BRAND_CONFIG.name },
+    sku: product.variants[0]?.sku ?? product.slug,
+  };
+
+  const similarKits = getSimilarKitRecommendations(product, allProducts, 3);
+  const comparableMargin = getComparableMarginRecommendations(product, allProducts, 3);
+  const frequentlyOrdered = getFrequentlyOrderedTogether(product, orders, allProducts, 3);
+
   return (
-    <div className="brutal-container py-8 space-y-8">
+    <div className="brutal-container py-8 space-y-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+
       <Link
         href="/shop"
         className="inline-flex items-center gap-2 font-display font-bold text-xs uppercase tracking-[0.14em] hover:bg-accent px-2 py-1 border-2 border-transparent hover:border-foreground"
@@ -100,9 +163,17 @@ export default async function ProductDetailPage({
             </div>
           </div>
 
-          <BulkMatrix product={product} />
+          <BulkMatrix product={product} canViewPrices={canViewPrices} />
         </div>
       </div>
+
+      {/* 3 Explainable Rule-Based Recommendations */}
+      <RecommendationsSection
+        similarKits={similarKits}
+        comparableMargin={comparableMargin}
+        frequentlyOrdered={frequentlyOrdered}
+        canViewPrices={canViewPrices}
+      />
     </div>
   );
 }

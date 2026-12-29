@@ -1,8 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, AlertTriangle, Plus, Minus, ShoppingBag } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, Plus, Minus, ShoppingBag, Lock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/components/cart/cart-context';
@@ -15,7 +16,13 @@ import type { Product } from '@/domain/types';
 import { formatCurrency } from '@/lib/format';
 import { cn } from '@/lib/cn';
 
-export function BulkMatrix({ product }: { product: Product }) {
+export function BulkMatrix({
+  product,
+  canViewPrices = false,
+}: {
+  product: Product;
+  canViewPrices?: boolean;
+}) {
   const router = useRouter();
   const { upsertLines, currency } = useCart();
 
@@ -44,6 +51,38 @@ export function BulkMatrix({ product }: { product: Product }) {
     [product.priceTiers, totalQty]
   );
 
+  if (!canViewPrices) {
+    return (
+      <div className="border-2 border-foreground bg-muted p-6 space-y-4">
+        <div className="flex items-center gap-2 font-display font-bold text-2xl uppercase">
+          <Lock className="w-6 h-6" />
+          Wholesale Pricing Locked
+        </div>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Our 6-tier bulk rate table (<strong>10 / 50 / 100 / 200 / 500 / 1,000+ pcs</strong>)
+          and live S–XXL stock matrix are exclusive to verified, admin-approved business
+          accounts. Register your shop with a PAN/VAT ID to unlock trade rates.
+        </p>
+        <div className="grid grid-cols-3 sm:grid-cols-6 border-2 border-foreground bg-background divide-x-2 divide-y-2 sm:divide-y-0 divide-foreground text-center text-[11px]">
+          {['10+', '50+', '100+', '200+', '500+', '1,000+'].map((label) => (
+            <div key={label} className="p-2.5">
+              <p className="font-display font-bold">{label} pcs</p>
+              <p className="text-muted-foreground">LOCKED</p>
+            </div>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-3 pt-1">
+          <Link href="/register">
+            <Button variant="primary" size="lg">Apply for Trade Account</Button>
+          </Link>
+          <Link href="/login">
+            <Button variant="secondary" size="lg">Partner Sign In</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   const meetsMoq = totalQty >= product.moq;
   const lineSubtotal = totalQty * activeTier.unitPriceNpr;
   const marginPct = calculateRetailMarginPercent(product.msrpNpr, activeTier.unitPriceNpr);
@@ -54,12 +93,24 @@ export function BulkMatrix({ product }: { product: Product }) {
     setFeedback(null);
   }
 
-  function applyQuickRun(multiplier: number) {
+  function applyQuickTotal(targetTotal: number) {
+    const weights = product.variants.map((v) =>
+      v.size === 'M' || v.size === 'L' ? 1.5 : 1
+    );
+    const weightSum = weights.reduce((a, b) => a + b, 0);
     const next: Record<string, number> = {};
-    for (const v of product.variants) {
-      const base = v.size === 'M' || v.size === 'L' ? 3 : 2;
-      next[v.id] = Math.min(v.stockQty, base * multiplier);
-    }
+    let remaining = targetTotal;
+
+    product.variants.forEach((v, idx) => {
+      const share =
+        idx === product.variants.length - 1
+          ? remaining
+          : Math.round((targetTotal * (weights[idx] ?? 1)) / weightSum);
+      const assigned = Math.min(v.stockQty, Math.max(0, share));
+      next[v.id] = assigned;
+      remaining -= assigned;
+    });
+
     setQuantities(next);
     setFeedback(null);
   }
@@ -87,16 +138,18 @@ export function BulkMatrix({ product }: { product: Product }) {
 
   return (
     <div className="space-y-6">
-      {/* Volume Price Tiers Table */}
+      {/* 6-Tier Alibaba-Style Volume Pricing Grid */}
       <div className="border-2 border-foreground">
-        <div className="bg-foreground text-background px-4 py-2 flex items-center justify-between">
+        <div className="bg-foreground text-background px-4 py-2 flex flex-wrap items-center justify-between gap-2">
           <span className="font-display font-bold text-xs uppercase tracking-[0.16em]">
-            Volume Price Tiers (Combined Across Sizes)
+            6-Tier Bulk Pricing (10 → 1,000+ pcs across sizes)
           </span>
-          <span className="text-[11px] font-mono">MSRP {formatCurrency(product.msrpNpr, currency)}</span>
+          <span className="text-[11px] font-mono">
+            MSRP {formatCurrency(product.msrpNpr, currency)}
+          </span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y-2 sm:divide-y-0 sm:divide-x-2 divide-foreground">
-          {product.priceTiers.map((tier) => {
+        <div className="grid grid-cols-2 sm:grid-cols-3 border-t-0">
+          {product.priceTiers.map((tier, idx) => {
             const isCurrent =
               totalQty >= tier.minQty && (tier.maxQty === null || totalQty <= tier.maxQty);
             const tierMargin = calculateRetailMarginPercent(
@@ -104,44 +157,54 @@ export function BulkMatrix({ product }: { product: Product }) {
               tier.unitPriceNpr
             );
             return (
-              <div
+              <button
                 key={tier.id}
+                type="button"
+                onClick={() => applyQuickTotal(tier.minQty)}
                 className={cn(
-                  'p-4 transition-colors',
-                  isCurrent ? 'bg-accent text-accent-foreground' : 'bg-background'
+                  'p-3.5 text-left transition-colors border-b-2 sm:border-b-0 border-foreground',
+                  idx % 2 === 1 && 'border-l-2 sm:border-l-0',
+                  idx % 3 !== 0 && 'sm:border-l-2',
+                  idx < 3 && 'sm:border-b-2',
+                  isCurrent
+                    ? 'bg-accent text-accent-foreground'
+                    : 'bg-background hover:bg-muted'
                 )}
               >
-                <p className="font-display font-bold text-xs uppercase tracking-[0.14em]">
+                <p className="font-display font-bold text-[11px] uppercase tracking-[0.12em]">
                   {tier.label}
                 </p>
-                <p className="text-xs text-muted-foreground mt-0.5 tabular-nums">
-                  {tier.maxQty === null ? `${tier.minQty}+ pcs` : `${tier.minQty}–${tier.maxQty} pcs`}
+                <p className="text-[10px] text-muted-foreground tabular-nums">
+                  {tier.maxQty === null
+                    ? `${tier.minQty.toLocaleString()}+ pcs`
+                    : `${tier.minQty}–${tier.maxQty} pcs`}
                 </p>
-                <p className="font-display font-bold text-2xl mt-2 tabular-nums">
+                <p className="font-display font-bold text-2xl mt-1.5 tabular-nums">
                   {formatCurrency(tier.unitPriceNpr, currency)}
-                  <span className="text-xs font-mono font-normal ml-1">/pc</span>
+                  <span className="text-[10px] font-mono font-normal ml-0.5">/pc</span>
                 </p>
-                <p className="text-[11px] font-bold mt-1">{tierMargin}% Est. Retail Margin</p>
-              </div>
+                <p className="text-[10px] font-bold mt-0.5">{tierMargin}% Est. Margin</p>
+              </button>
             );
           })}
         </div>
       </div>
 
-      {/* Quick Size-Run Presets */}
+      {/* Quick Target Quantity Buttons */}
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-display font-bold text-xs uppercase tracking-[0.14em] mr-1">
           Quick Fill:
         </span>
-        <Button variant="secondary" size="sm" onClick={() => applyQuickRun(1)}>
-          1x Size Run
-        </Button>
-        <Button variant="secondary" size="sm" onClick={() => applyQuickRun(3)}>
-          3x Boutique Pack
-        </Button>
-        <Button variant="secondary" size="sm" onClick={() => applyQuickRun(10)}>
-          10x Carton Run
-        </Button>
+        {[10, 50, 100, 200, 500, 1000].map((target) => (
+          <Button
+            key={target}
+            variant="secondary"
+            size="sm"
+            onClick={() => applyQuickTotal(target)}
+          >
+            {target.toLocaleString()} pcs
+          </Button>
+        ))}
         <Button
           variant="ghost"
           size="sm"
@@ -252,9 +315,9 @@ export function BulkMatrix({ product }: { product: Product }) {
 
         {nextTier && totalQty > 0 && (
           <p className="text-xs border-l-4 border-foreground pl-3 bg-background py-1.5">
-            Add <strong>{nextTier.unitsNeeded} more pcs</strong> to unlock{' '}
-            <strong>{nextTier.tier.label}</strong> at{' '}
-            <strong>{formatCurrency(nextTier.tier.unitPriceNpr, currency)}/pc</strong>.
+            Add <strong>{nextTier.unitsNeeded} more pcs</strong> to drop your unit price to{' '}
+            <strong>{formatCurrency(nextTier.tier.unitPriceNpr, currency)}/pc</strong> (
+            {nextTier.tier.label}).
           </p>
         )}
 

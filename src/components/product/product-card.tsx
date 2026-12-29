@@ -1,14 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Lock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useCart } from '@/components/cart/cart-context';
 import { calculateRetailMarginPercent } from '@/domain/pricing';
 import type { Product } from '@/domain/types';
 import { formatCurrency } from '@/lib/format';
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({
+  product,
+  canViewPrices = false,
+}: {
+  product: Product;
+  canViewPrices?: boolean;
+}) {
   const { currency } = useCart();
   const lowestTier = product.priceTiers.reduce<number>(
     (min, tier) => Math.min(min, tier.unitPriceNpr),
@@ -44,13 +50,15 @@ export function ProductCard({ product }: { product: Product }) {
         {/* Top Badges */}
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           <Badge variant="accent">MOQ {product.moq}</Badge>
-          {maxMargin > 0 && <Badge variant="dark">UP TO {maxMargin}% MARGIN</Badge>}
+          {canViewPrices && maxMargin > 0 && (
+            <Badge variant="dark">UP TO {maxMargin}% MARGIN</Badge>
+          )}
         </div>
 
         {/* Bottom Hover Slide Bar */}
         <div className="absolute inset-x-0 bottom-0 bg-foreground text-background group-hover:bg-accent group-hover:text-accent-foreground border-t-2 border-foreground px-3 py-2.5 flex items-center justify-between transition-colors">
           <span className="font-display font-bold text-xs uppercase tracking-[0.16em]">
-            OPEN BULK MATRIX
+            {canViewPrices ? 'OPEN BULK MATRIX' : 'VIEW SPECS & APPLY'}
           </span>
           <ArrowUpRight className="w-4 h-4" />
         </div>
@@ -68,20 +76,32 @@ export function ProductCard({ product }: { product: Product }) {
         </h3>
 
         <div className="mt-auto pt-3 border-t-2 border-foreground/15 flex items-end justify-between gap-2">
-          <div>
-            <p className="text-[10px] uppercase text-muted-foreground">Wholesale From</p>
-            <p className="font-display font-bold text-xl tabular-nums">
-              {formatCurrency(lowestTier, currency)}
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="text-[10px] uppercase text-muted-foreground">
-              MSRP {formatCurrency(product.msrpNpr, currency)}
-            </p>
-            <p className="text-[11px] font-bold tabular-nums">
-              {totalStock} pcs ready
-            </p>
-          </div>
+          {canViewPrices ? (
+            <>
+              <div>
+                <p className="text-[10px] uppercase text-muted-foreground">From (1,000+ pcs)</p>
+                <p className="font-display font-bold text-xl tabular-nums">
+                  {formatCurrency(lowestTier, currency)}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-[10px] uppercase text-muted-foreground">
+                  MSRP {formatCurrency(product.msrpNpr, currency)}
+                </p>
+                <p className="text-[11px] font-bold tabular-nums">{totalStock} pcs ready</p>
+              </div>
+            </>
+          ) : (
+            <div className="w-full flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-display font-bold text-xs uppercase tracking-[0.1em]">
+                <Lock className="w-3.5 h-3.5" />
+                Trade Login for Price
+              </span>
+              <span className="text-[11px] text-muted-foreground tabular-nums">
+                6 Tiers
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </Link>
