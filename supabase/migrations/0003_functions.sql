@@ -9,12 +9,16 @@ create or replace function public.next_document_number(p_prefix text)
 returns text
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   v_seq bigint;
   v_year text := to_char(timezone('utc', now()), 'YYYY');
 begin
+  if auth.uid() is null then
+    raise exception 'Authentication required';
+  end if;
+
   if p_prefix = 'ORD' then
     v_seq := nextval('public.order_number_seq');
   elsif p_prefix = 'RFQ' then
@@ -26,6 +30,9 @@ begin
   return p_prefix || '-' || v_year || '-' || lpad(v_seq::text, 5, '0');
 end;
 $$;
+
+revoke all on function public.next_document_number(text) from public, anon;
+grant execute on function public.next_document_number(text) to authenticated;
 
 -- Atomic order placement with row-level stock locking & server-side tier pricing
 -- p_items format: [{"variant_id": "<uuid>", "quantity": 5}, ...]
@@ -40,7 +47,7 @@ create or replace function public.submit_order_from_cart(
 returns uuid
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   v_user_id uuid := auth.uid();
@@ -238,3 +245,6 @@ begin
   return v_order_id;
 end;
 $$;
+
+revoke all on function public.submit_order_from_cart(jsonb, text, public.payment_method, text, text, text) from public, anon;
+grant execute on function public.submit_order_from_cart(jsonb, text, public.payment_method, text, text, text) to authenticated;

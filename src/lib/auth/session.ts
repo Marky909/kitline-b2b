@@ -29,18 +29,18 @@ export async function getSessionActor(): Promise<ActiveSessionActor | null> {
   }
 
   const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
 
-  if (!user) {
+  if (claimsError || !claimsData?.claims?.sub) {
     return null;
   }
+
+  const userId = claimsData.claims.sub;
 
   const { data: profile } = await supabase
     .from('profiles')
     .select('id, role, company_id, companies(legal_name, status)')
-    .eq('id', user.id)
+    .eq('id', userId)
     .maybeSingle();
 
   if (!profile || !profile.company_id) {

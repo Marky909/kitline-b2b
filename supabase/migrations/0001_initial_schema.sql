@@ -56,6 +56,7 @@ exception when duplicate_object then null; end $$;
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   new.updated_at = timezone('utc', now());
@@ -193,6 +194,7 @@ create table if not exists public.quotes (
 );
 
 create index if not exists idx_quotes_company_id on public.quotes(company_id);
+create index if not exists idx_quotes_requested_by on public.quotes(requested_by);
 
 create trigger trg_quotes_updated_at
   before update on public.quotes
@@ -210,6 +212,10 @@ create table if not exists public.quote_items (
   unit_price_npr numeric(12, 2) not null check (unit_price_npr >= 0),
   line_total_npr numeric(12, 2) not null check (line_total_npr >= 0)
 );
+
+create index if not exists idx_quote_items_quote_id on public.quote_items(quote_id);
+create index if not exists idx_quote_items_product_id on public.quote_items(product_id);
+create index if not exists idx_quote_items_variant_id on public.quote_items(variant_id);
 
 -- -----------------------------------------------------------------------------
 -- Orders
@@ -235,6 +241,8 @@ create table if not exists public.orders (
 );
 
 create index if not exists idx_orders_company_id on public.orders(company_id);
+create index if not exists idx_orders_placed_by on public.orders(placed_by);
+create index if not exists idx_orders_quote_id on public.orders(quote_id);
 create index if not exists idx_orders_status on public.orders(status);
 
 create trigger trg_orders_updated_at
@@ -254,6 +262,10 @@ create table if not exists public.order_items (
   line_total_npr numeric(12, 2) not null check (line_total_npr >= 0)
 );
 
+create index if not exists idx_order_items_order_id on public.order_items(order_id);
+create index if not exists idx_order_items_product_id on public.order_items(product_id);
+create index if not exists idx_order_items_variant_id on public.order_items(variant_id);
+
 -- -----------------------------------------------------------------------------
 -- Append-Only Audit Logs
 -- -----------------------------------------------------------------------------
@@ -268,3 +280,4 @@ create table if not exists public.audit_logs (
 );
 
 create index if not exists idx_audit_logs_entity on public.audit_logs(entity_type, entity_id);
+create index if not exists idx_audit_logs_actor_id on public.audit_logs(actor_id);
