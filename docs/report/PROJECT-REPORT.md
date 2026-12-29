@@ -682,7 +682,51 @@ limit 3;
 4. **Crawler Policy (`src/app/robots.ts`):** Allows public catalog pages while blocking `/admin`, `/account`, `/api`, `/cart`, `/checkout`, and `/payment`.
 5. **Privacy Guarantee:** Zero Google Analytics, Facebook Pixel, or Twitter tracking scripts.
 
-## 4.4 Testing Strategy & Verification Results
+## 4.4 Live System Screenshots (`https://kitline-b2b.vercel.app`)
+
+| Figure | Description | Screenshot |
+| --- | --- | --- |
+| Fig. 4.1 | Desktop Homepage (`/`, `1440×900`) — Hero, 6-tier ladder & 6 leagues | ![Homepage](screenshots/01-home-full-desktop.png) |
+| Fig. 4.2 | Wholesale Catalog (`/shop`) — **14 Products Ready** with studio photos & filters | ![Catalog](screenshots/02-shop-desktop.png) |
+| Fig. 4.3 | Product Detail w/ 6-Tier Lock & **3 Rule-Based Recommenders** | ![Product](screenshots/03-product-desktop.png) |
+| Fig. 4.4 | Wholesale Trade Terms (`/wholesale`) — 6 volume brackets | ![Wholesale](screenshots/04-wholesale-desktop.png) |
+| Fig. 4.5 | Bulk Cart (`/cart`) — Linear 4-Step Payment Stepper & CSV Importer | ![Cart](screenshots/07-cart-stepper-desktop.png) |
+| Fig. 4.6 | Trade Registration (`/register`) — PAN/VAT onboarding | ![Register](screenshots/05-register-desktop.png) |
+| Fig. 4.7 | Trade Partner Login (`/login`) — Supabase SSR Auth | ![Login](screenshots/06-login-desktop.png) |
+| Fig. 4.8 | Admin Console (`/admin`) — Dynamic Catalog Manager & approval queue | ![Admin](screenshots/08-admin-desktop.png) |
+| Fig. 4.9 | Mobile Homepage (`412×915`) — iPhone / Redmi / Samsung | ![Mobile Home](screenshots/09-home-mobile.png) |
+| Fig. 4.10 | Mobile Catalog (`412×915`) — Collapsible `Filters` toggle | ![Mobile Shop](screenshots/10-shop-mobile.png) |
+
+## 4.5 Testing Strategy & Verification Results
+
+### Real Verbatim CLI Output (`npx vitest run --reporter=verbose`)
+
+```text
+RUN  v2.1.9 C:/Users/Mark/.gemini/antigravity/scratch/kitline-b2b
+
+ ✓ tests/workflow.test.ts > domain/workflow > enforces valid company onboarding transitions
+ ✓ tests/workflow.test.ts > domain/workflow > enforces valid order lifecycle transitions
+ ✓ tests/workflow.test.ts > domain/workflow > enforces valid RFQ quote transitions
+ ✓ tests/csv.test.ts > domain/csv > strips header, normalizes SKU case, and aggregates duplicates
+ ✓ tests/csv.test.ts > domain/csv > reports line-level errors without discarding valid entries
+ ✓ tests/validation.test.ts > domain/validation > accepts a valid wholesale company registration
+ ✓ tests/validation.test.ts > domain/validation > rejects invalid tax IDs and weak passwords
+ ✓ tests/validation.test.ts > domain/validation > rejects orders with empty items or non-positive quantities
+ ✓ tests/pricing.test.ts > domain/pricing (6-tier bulk model) > defines all 6 flexible Alibaba-style bulk tiers
+ ✓ tests/pricing.test.ts > domain/pricing (6-tier bulk model) > resolves exact unit price across 10, 50, 100, 200, 500, and 1,000+ pcs
+ ✓ tests/pricing.test.ts > domain/pricing (6-tier bulk model) > reports the next unlockable bulk tier accurately
+ ✓ tests/pricing.test.ts > domain/pricing (6-tier bulk model) > blocks checkout when combined product quantity is below MOQ
+ ✓ tests/pricing.test.ts > domain/pricing (6-tier bulk model) > computes VAT (13%) and free shipping threshold cleanly at 100 pcs
+ ✓ tests/pricing.test.ts > domain/pricing (6-tier bulk model) > computes positive retail margin percentage
+ ✓ tests/recommendations.test.ts > domain/recommendations > scores similar kits by league, collection, era, and kit type without returning target
+ ✓ tests/recommendations.test.ts > domain/recommendations > returns comparable margin band jerseys excluding target
+ ✓ tests/recommendations.test.ts > domain/recommendations > ranks frequently ordered together products from historical orders
+ ✓ tests/recommendations.test.ts > domain/recommendations > falls back gracefully when order history is empty (cold start)
+
+ Test Files  5 passed (5)
+      Tests  18 passed (18)
+   Duration  4.66s (transform 372ms, setup 0ms, collect 726ms, tests 31ms)
+```
 
 ### Automated Unit Test Suite (`npm test` — Vitest)
 
