@@ -1,5 +1,6 @@
 import { AdminCompanyActions } from '@/components/admin/company-actions';
 import { AdminAddProductForm } from '@/components/admin/add-product-form';
+import { ProductImageEditor } from '@/components/admin/product-image-editor';
 import { Badge } from '@/components/ui/badge';
 import { formatCurrency } from '@/lib/format';
 import { getRepositories } from '@/repositories';
@@ -168,9 +169,16 @@ export default async function AdminConsolePage() {
                     <td className="p-3">{p.kitType}</td>
                     <td className="p-3 text-right font-bold tabular-nums">{totalStock} pcs</td>
                     <td className="p-3 text-right">
-                      <Badge variant={p.imageUrl ? 'success' : 'outline'}>
-                        {p.imageUrl ? 'PHOTO' : 'POSTER'}
-                      </Badge>
+                      <div className="flex items-center justify-end gap-2">
+                        <Badge variant={p.imageUrl ? 'success' : 'outline'}>
+                          {p.imageUrl ? 'PHOTO' : 'POSTER'}
+                        </Badge>
+                        <ProductImageEditor
+                          productId={p.id}
+                          productTitle={p.title}
+                          currentImageUrl={p.imageUrl ?? null}
+                        />
+                      </div>
                     </td>
                   </tr>
                 );
