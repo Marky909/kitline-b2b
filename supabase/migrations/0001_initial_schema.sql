@@ -50,6 +50,15 @@ do $$ begin
   );
 exception when duplicate_object then null; end $$;
 
+do $$ begin
+  create type public.payment_status as enum (
+    'unpaid',
+    'pending',
+    'paid',
+    'failed'
+  );
+exception when duplicate_object then null; end $$;
+
 -- -----------------------------------------------------------------------------
 -- Utility trigger for updated_at
 -- -----------------------------------------------------------------------------
@@ -229,6 +238,9 @@ create table if not exists public.orders (
   po_number text,
   status public.order_status not null default 'pending_payment',
   payment_method public.payment_method not null,
+  payment_status public.payment_status not null default 'unpaid',
+  khalti_pidx text,
+  paid_at timestamptz,
   shipping_address text not null,
   shipping_city text not null,
   notes text,

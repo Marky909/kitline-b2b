@@ -22,6 +22,8 @@ export type OrderStatus =
 
 export type PaymentMethod = 'BANK_TRANSFER' | 'COD' | 'ESEWA' | 'KHALTI' | 'NET_30';
 
+export type PaymentStatus = 'unpaid' | 'pending' | 'paid' | 'failed';
+
 export type CurrencyCode = 'NPR' | 'USD' | 'INR';
 
 export interface PriceTier {
@@ -134,6 +136,8 @@ export interface OrderRecord {
   poNumber: string | null;
   status: OrderStatus;
   paymentMethod: PaymentMethod;
+  paymentStatus?: PaymentStatus;
+  khaltiPidx?: string | null;
   shippingAddress: string;
   shippingCity: string;
   notes: string | null;

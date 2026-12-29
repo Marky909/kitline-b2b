@@ -7,6 +7,8 @@ const envSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.string().optional(),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().optional(),
   SUPABASE_SECRET_KEY: z.string().optional(),
+  KHALTI_SECRET_KEY: z.string().optional(),
+  KHALTI_API_BASE_URL: z.string().url().default('https://dev.khalti.com/api/v2'),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;
@@ -25,6 +27,8 @@ export function getEnv(): AppEnv {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
+    KHALTI_SECRET_KEY: process.env.KHALTI_SECRET_KEY,
+    KHALTI_API_BASE_URL: process.env.KHALTI_API_BASE_URL || undefined,
   });
 
   if (!parsed.success) {

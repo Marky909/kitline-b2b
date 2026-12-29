@@ -18,28 +18,23 @@ export const PAYMENT_METHODS: ReadonlyArray<{
   description: string;
 }> = [
   {
-    value: 'BANK_TRANSFER',
-    label: 'Bank Transfer / RTGS',
-    description: 'Settle against Proforma Invoice before dispatch.',
+    value: 'KHALTI',
+    label: 'Khalti ePayment',
+    description: 'Pay online via Khalti wallet, mobile banking, or card (sandbox supported).',
   },
   {
     value: 'COD',
-    label: 'Cash on Delivery',
-    description: 'Pay courier on delivery (available inside major cities).',
+    label: 'Cash on Delivery (COD)',
+    description: 'Settle in cash directly to our courier when your bulk parcel arrives.',
   },
   {
-    value: 'ESEWA',
-    label: 'eSewa Business',
-    description: 'Instant digital settlement via eSewa merchant code.',
-  },
-  {
-    value: 'KHALTI',
-    label: 'Khalti Merchant',
-    description: 'Instant wallet or mobile banking transfer.',
+    value: 'BANK_TRANSFER',
+    label: 'Bank Transfer / RTGS',
+    description: 'Transfer against your Proforma Invoice prior to dispatch.',
   },
   {
     value: 'NET_30',
     label: 'Net-30 Credit Terms',
-    description: 'Approved partners only. Subject to remaining credit limit.',
+    description: 'Verified high-volume partners only. Subject to credit limit.',
   },
 ];
