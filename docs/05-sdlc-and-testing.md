@@ -52,7 +52,7 @@ Defined in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml):
 
 ### Health Check
 ```bash
-curl -fsS https://your-domain.com/api/health
+curl -fsS https://kitline-b2b.vercel.app/api/health
 ```
 Expected `200 OK`:
 ```json

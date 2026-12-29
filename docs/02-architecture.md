@@ -84,12 +84,11 @@ sequenceDiagram
 
 ## 4. Environment & Deployment Strategy
 
-| Environment | `DATA_ADAPTER` | Database | Purpose |
+| Environment | `DATA_ADAPTER` | Database / Host | Purpose |
 | --- | --- | --- | --- |
-| Local Preview | `memory` | None (in-process seeded store) | Instant UI/domain review |
-| Local Full-Stack | `supabase` | Local Supabase CLI or dev project | Integration & RLS testing |
-| Staging | `supabase` | Dedicated Staging Supabase | QA sign-off & UAT |
-| Production | `supabase` | Production Supabase (PITR backups) | Live wholesale operations |
+| Local Preview | `memory` | In-process seeded store | Zero-dependency UI preview |
+| Local Full-Stack | `supabase` | Supabase `ap-south-1` (`spjeizofaxbdpzhfjxui`) | Local dev against live schema |
+| Production | `supabase` | Vercel ([kitline-b2b.vercel.app](https://kitline-b2b.vercel.app)) + Supabase | Auto-deployed from `main` |
 
 ## 5. Failure Modes & Resilience
 - **Stock Race Condition**: Mitigated via `SELECT ... FOR UPDATE` row locking inside `submit_order_from_cart` RPC.

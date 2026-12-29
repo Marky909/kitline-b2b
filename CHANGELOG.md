@@ -12,6 +12,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and vers
 - Playwright end-to-end tests in CI against ephemeral Supabase stack
 - Multi-warehouse inventory allocation and partial shipment tracking
 
+## [0.3.0] - 2026-12-29
+
+### Added
+- Live production deployment on Vercel: **https://kitline-b2b.vercel.app** linked to `Marky909/kitline-b2b`.
+- Live Supabase Auth onboarding (`0005_onboarding_trigger.sql`), login/signup flows, and sign-out button.
+- Catalog expanded to **12 jerseys (60 SKUs, 72 bulk price tiers)** across 6 leagues with **9 studio flat-lay jersey photos** (`0006_product_images_and_catalog.sql`).
+- Collection & Kit Type filters on `/shop` and active catalog media table on `/admin`.
+- Merged overlapping `public.profiles` UPDATE RLS policies (`0004_merge_profiles_update_policy.sql`).
+
+### Security
+- Upgraded Next.js to **`15.5.31`** (resolving `CVE-2025-66478`).
+- Locked down RLS helper functions inside non-exposed `private` schema with publishable API keys & `getClaims()` middleware.
+
 ## [0.2.0] - 2026-12-29
 
 ### Changed

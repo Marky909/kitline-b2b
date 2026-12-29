@@ -1,48 +1,44 @@
-# SDLC Documentation Index
+# Documentation Index
 
-Welcome to the engineering documentation for **Kitline B2B Commerce Platform**. Every document maps directly to a phase of the Software Development Life Cycle (SDLC).
+**Live:** https://kitline-b2b.vercel.app · **Repo:** https://github.com/Marky909/kitline-b2b
 
 ```mermaid
 flowchart LR
-    P1["1. Requirements\n(PRD & FR/NFR)"] --> P2["2. Architecture\n(& ADRs)"]
-    P2 --> P3["3. Data & API\n(Schema, RLS, RPC)"]
-    P3 --> P4["4. Design System\n(Tokens & UI Spec)"]
-    P4 --> P5["5. Implementation\n(src/ + tests/)"]
-    P5 --> P6["6. CI/CD & Ops\n(Runbook & Release)"]
+    P1["Requirements"] --> P2["Architecture"]
+    P2 --> P3["Database & API"]
+    P3 --> P4["Design System"]
+    P4 --> P5["Build & Tests"]
+    P5 --> P6["Vercel Deploy"]
 ```
 
-## Document Map
+## SDLC Docs
 
-| Phase | Document | Owner Role | Status |
-| --- | --- | --- | --- |
-| Overview | [00-index.md](./00-index.md) | Tech Lead | Active |
-| Discovery & Requirements | [01-requirements.md](./01-requirements.md) | Product / BA | Baseline v1.0 |
-| System Architecture | [02-architecture.md](./02-architecture.md) | Architect | Baseline v1.0 |
-| Data Model & API Contracts | [03-database-and-api.md](./03-database-and-api.md) | Backend Lead | Baseline v1.0 |
-| UI/UX & Design Tokens | [04-design-system.md](./04-design-system.md) | Design Lead | Baseline v1.0 |
-| SDLC, QA & Operations | [05-sdlc-and-testing.md](./05-sdlc-and-testing.md) | QA / DevOps | Baseline v1.0 |
-| Recommenders, Khalti & SEO | [06-recommendations-and-seo.md](./06-recommendations-and-seo.md) | Tech Lead | Baseline v1.0 |
+| Document | Scope |
+| --- | --- |
+| [01-requirements.md](./01-requirements.md) | PRD, personas, `FR-*` & `NFR-*` |
+| [02-architecture.md](./02-architecture.md) | System boundaries, auth flow & deployment |
+| [03-database-and-api.md](./03-database-and-api.md) | ER diagram, RLS matrix, RPCs & REST API |
+| [04-design-system.md](./04-design-system.md) | Neo-brutalist tokens & typography |
+| [05-sdlc-and-testing.md](./05-sdlc-and-testing.md) | Workflow, DoD, tests, CI & runbook |
+| [06-recommendations-and-seo.md](./06-recommendations-and-seo.md) | 3 rule-based recommenders, Khalti v2 & SEO |
 
-## Architecture Decision Records (ADRs)
+## ADRs
 
-| ID | Title | Status |
+| ID | Decision |
+| --- | --- |
+| [ADR-0001](./adr/0001-nextjs-app-router-and-supabase.md) | Next.js App Router + Supabase full-stack core |
+| [ADR-0002](./adr/0002-neo-brutalist-design-system.md) | Neo-brutalist high-contrast design system |
+| [ADR-0003](./adr/0003-pure-domain-layer-and-repository-pattern.md) | Pure domain layer & repository adapters |
+| [ADR-0004](./adr/0004-state-machines-and-atomic-rpc-orders.md) | Explicit FSMs & atomic PostgreSQL RPCs |
+
+## Traceability Snapshot
+
+| Requirement | Code | Verification |
 | --- | --- | --- |
-| [ADR-0001](./adr/0001-nextjs-app-router-and-supabase.md) | Use Next.js App Router + Supabase as Full-Stack Core | Accepted |
-| [ADR-0002](./adr/0002-neo-brutalist-design-system.md) | Adopt Neo-Brutalist High-Contrast Design System | Accepted |
-| [ADR-0003](./adr/0003-pure-domain-layer-and-repository-pattern.md) | Separate Pure Domain Logic & Repository Adapters | Accepted |
-| [ADR-0004](./adr/0004-state-machines-and-atomic-rpc-orders.md) | Explicit FSMs & Atomic PostgreSQL RPCs for Orders/Quotes | Accepted |
-
-## Requirements Traceability Matrix (Sample)
-
-| Requirement ID | Implementation Module | Test / Verification |
-| --- | --- | --- |
-| `FR-01` Catalog & faceted filtering | `src/app/shop/page.tsx`, `src/repositories/` | Manual UI + `/api/products` |
-| `FR-02` Tiered volume pricing | `src/domain/pricing.ts`, `supabase/migrations/0001_initial_schema.sql` | `tests/pricing.test.ts` |
-| `FR-03` MOQ enforcement | `src/domain/pricing.ts`, `src/components/product/bulk-matrix.tsx` | `tests/pricing.test.ts` |
-| `FR-04` Bulk variant matrix | `src/components/product/bulk-matrix.tsx` | Component review + typecheck |
-| `FR-05` CSV quick-order parser | `src/domain/csv.ts` | `tests/csv.test.ts` |
-| `FR-06` Company onboarding & approval | `src/app/register/page.tsx`, `src/app/admin/page.tsx` | `tests/validation.test.ts` |
-| `FR-07` RFQ quote workflow | `src/domain/workflow.ts`, `src/app/api/quotes/route.ts` | `tests/workflow.test.ts` |
-| `FR-08` Atomic order submission | `supabase/migrations/0003_functions.sql`, `src/app/api/orders/route.ts` | `tests/workflow.test.ts` + SQL review |
-| `FR-09` Proforma / VAT invoice view | `src/app/account/orders/[id]/page.tsx` | Print stylesheet review |
-| `NFR-01` Strict multi-tenant isolation | `supabase/migrations/0002_rls_policies.sql` | RLS policy matrix review |
+| 6-tier bulk pricing & MOQ | `src/domain/pricing.ts` | `tests/pricing.test.ts` |
+| CSV quick-order import | `src/domain/csv.ts` | `tests/csv.test.ts` |
+| Company onboarding & gating | `0002_rls_policies.sql`, `0005_onboarding_trigger.sql` | Supabase Advisors + live QA |
+| Order & RFQ state machines | `src/domain/workflow.ts`, `0003_functions.sql` | `tests/workflow.test.ts` |
+| 3 explainable recommenders | `src/domain/recommendations.ts` | `tests/recommendations.test.ts` |
+| Khalti v2 & COD checkout | `src/lib/payments/khalti.ts`, `/api/payments/khalti/*` | Build + sandbox flow |
+| Subtle SEO (no analytics) | `sitemap.ts`, `robots.ts`, `product/[slug]/page.tsx` | Live route verification |
