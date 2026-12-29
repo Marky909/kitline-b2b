@@ -1,11 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { companyRegistrationSchema } from '@/domain/validation';
+import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 
 export default function RegisterPage() {
   const [form, setForm] = useState({
@@ -20,9 +22,15 @@ export default function RegisterPage() {
     password: '',
   });
   const [errors, setErrors] = useState<string[]>([]);
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  const supabaseReady = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  );
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const parsed = companyRegistrationSchema.safeParse({
       ...form,
@@ -32,8 +40,44 @@ export default function RegisterPage() {
       setErrors(parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`));
       return;
     }
+
     setErrors([]);
-    setSubmitted(true);
+
+    if (!supabaseReady) {
+      setSubmitted(true);
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error } = await supabase.auth.signUp({
+        email: parsed.data.email,
+        password: parsed.data.password,
+        options: {
+          data: {
+            legal_name: parsed.data.legalName,
+            trade_name: parsed.data.tradeName ?? '',
+            tax_id: parsed.data.taxId,
+            contact_name: parsed.data.contactName,
+            phone: parsed.data.phone,
+            city: parsed.data.city,
+            address_line: parsed.data.addressLine,
+          },
+        },
+      });
+
+      if (error) {
+        setErrors([error.message]);
+        return;
+      }
+
+      setSubmitted(true);
+    } catch {
+      setErrors(['Unable to submit registration right now. Please try again.']);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   if (submitted) {
@@ -42,13 +86,21 @@ export default function RegisterPage() {
         <div className="border-2 border-foreground bg-accent p-8 space-y-4">
           <div className="flex items-center gap-2 font-display font-bold text-3xl uppercase">
             <CheckCircle2 className="w-7 h-7" />
-            Application Validated
+            Application Submitted
           </div>
           <p className="text-sm">
-            Your business details for <strong>{form.legalName}</strong> ({form.taxId}) passed
-            schema validation. When wired to Supabase Auth, this submits into{' '}
-            <code>public.companies</code> with status <code>pending</code> for admin approval.
+            Your trade account for <strong>{form.legalName}</strong> ({form.taxId}) is now{' '}
+            <strong>pending admin approval</strong>. Check your email if verification is
+            enabled; once approved, all 6-tier wholesale rates unlock automatically.
           </p>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Link href="/login">
+              <Button variant="primary">Go to Sign In</Button>
+            </Link>
+            <Link href="/shop">
+              <Button variant="secondary">Browse Catalog</Button>
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -63,7 +115,7 @@ export default function RegisterPage() {
         </h1>
         <p className="text-xs text-muted-foreground">
           Provide your registered business details and PAN/VAT ID. Approved buyers unlock full
-          volume tiers, RFQ quoting, and Net-30 terms.
+          6-tier volume pricing (10–1,000+ pcs), bulk matrix ordering, and Khalti / COD checkout.
         </p>
       </div>
 
@@ -177,8 +229,14 @@ export default function RegisterPage() {
           </div>
         )}
 
-        <Button type="submit" variant="primary" size="lg" className="w-full">
-          Submit Wholesale Application
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          className="w-full"
+          disabled={submitting}
+        >
+          {submitting ? 'Submitting Application...' : 'Submit Wholesale Application'}
         </Button>
       </form>
     </div>

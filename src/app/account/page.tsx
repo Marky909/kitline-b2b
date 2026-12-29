@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { SignOutButton } from '@/components/auth/sign-out-button';
 import { formatCurrency } from '@/lib/format';
 import { getRepositories } from '@/repositories';
 
@@ -24,11 +25,14 @@ export default async function AccountDashboardPage() {
             {activeCompany?.legalName ?? 'Buyer Portal'}
           </h1>
         </div>
-        {activeCompany && (
-          <Badge variant={activeCompany.status === 'approved' ? 'accent' : 'outline'}>
-            {activeCompany.status.toUpperCase()} • {activeCompany.taxId}
-          </Badge>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {activeCompany && (
+            <Badge variant={activeCompany.status === 'approved' ? 'accent' : 'outline'}>
+              {activeCompany.status.toUpperCase()} • {activeCompany.taxId}
+            </Badge>
+          )}
+          <SignOutButton />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 border-2 border-foreground divide-y-2 md:divide-y-0 md:divide-x-2 divide-foreground">
