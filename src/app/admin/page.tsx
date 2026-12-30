@@ -1,21 +1,149 @@
+import Link from 'next/link';
+import { Lock, ArrowRight } from 'lucide-react';
 import { AdminCompanyActions } from '@/components/admin/company-actions';
 import { AdminAddProductForm } from '@/components/admin/add-product-form';
+import { ProductEditorModal } from '@/components/admin/product-editor-modal';
 import { ProductImageEditor } from '@/components/admin/product-image-editor';
+import { ProductDeleteButton } from '@/components/admin/product-delete-button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { getEnv } from '@/config/env';
+import type { PriceTier, Product, ProductVariant } from '@/domain/types';
+import { getSessionActor } from '@/lib/auth/session';
 import { formatCurrency } from '@/lib/format';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getRepositories } from '@/repositories';
 
+async function loadAllProductsForAdmin(): Promise<Product[]> {
+  const env = getEnv();
+  if (env.DATA_ADAPTER !== 'supabase') {
+    const repos = getRepositories();
+    return repos.catalog.listProducts();
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from('products')
+    .select('*, product_variants(*), price_tiers(*)')
+    .order('is_active', { ascending: false })
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    throw new Error(`Failed to load admin catalog: ${error.message}`);
+  }
+
+  return ((data ?? []) as Array<Record<string, unknown>>).map((row) => {
+    const variants: ProductVariant[] = ((row.product_variants as Array<Record<string, unknown>>) ?? []).map((v) => ({
+      id: v.id as string,
+      productId: v.product_id as string,
+      sku: v.sku as string,
+      size: v.size as string,
+      colorway: v.colorway as string,
+      stockQty: Number(v.stock_qty),
+      reorderLevel: Number(v.reorder_level),
+      weightGrams: Number(v.weight_grams),
+    }));
+
+    const priceTiers: PriceTier[] = ((row.price_tiers as Array<Record<string, unknown>>) ?? [])
+      .map((t) => ({
+        id: t.id as string,
+        label: t.label as string,
+        minQty: Number(t.min_qty),
+        maxQty: t.max_qty === null ? null : Number(t.max_qty),
+        unitPriceNpr: Number(t.unit_price_npr),
+      }))
+      .sort((a, b) => a.minQty - b.minQty);
+
+    const title = row.title as string;
+    const monogram = title
+      .split(' ')
+      .slice(0, 2)
+      .map((w) => w[0] ?? '')
+      .join('')
+      .toUpperCase();
+
+    return {
+      id: row.id as string,
+      slug: row.slug as string,
+      title,
+      subtitle: row.subtitle as string,
+      description: row.description as string,
+      category: row.category as string,
+      collection: row.collection as string,
+      era: row.era as string,
+      kitType: row.kit_type as string,
+      fabricSpec: row.fabric_spec as string,
+      msrpNpr: Number(row.msrp_npr),
+      baseWholesaleNpr: Number(row.base_wholesale_npr),
+      moq: Number(row.moq),
+      leadTimeDays: Number(row.lead_time_days),
+      badges: (row.badges as string[]) ?? [],
+      accentColor: '#0A0A0A',
+      monogram: monogram || 'KIT',
+      imageUrl: (row.image_url as string | null) ?? null,
+      isFeatured: Boolean(row.is_featured),
+      isActive: Boolean(row.is_active),
+      variants,
+      priceTiers,
+    };
+  });
+}
+
 export default async function AdminConsolePage() {
+  const actor = await getSessionActor();
+
+  if (!actor || actor.role !== 'admin') {
+    return (
+      <div className="brutal-container py-16 max-w-xl">
+        <div className="border-2 border-foreground bg-muted p-8 space-y-5">
+          <div className="flex items-center gap-2 font-display font-bold text-3xl uppercase">
+            <Lock className="w-7 h-7 shrink-0" />
+            Admin Access Required
+          </div>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            {actor
+              ? 'Your wholesale buyer account does not have permission to add, edit, or delete catalog products or manage partner accounts.'
+              : 'Sign in with an administrator account to access catalog management and wholesale partner approvals.'}
+          </p>
+          <div className="flex flex-wrap gap-3 pt-1">
+            {!actor ? (
+              <Link href="/login">
+                <Button variant="primary" size="md">
+                  Sign In
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </Link>
+            ) : (
+              <Link href="/account">
+                <Button variant="primary" size="md">
+                  Go to Buyer Portal
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </Link>
+            )}
+            <Link href="/shop">
+              <Button variant="secondary" size="md">
+                Browse Catalog
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const repos = getRepositories();
   const [products, companies, orders, quotes] = await Promise.all([
-    repos.catalog.listProducts(),
+    loadAllProductsForAdmin(),
     repos.companies.listCompanies(),
     repos.orders.listOrders(),
     repos.quotes.listQuotes(),
   ]);
 
-  const pendingCompanies = companies.filter((c) => c.status === 'pending');
-  const lowStockVariants = products.flatMap((product) =>
+  const visibleCompanies = companies.filter((c) => c.status !== 'suspended');
+  const pendingCompanies = visibleCompanies.filter((c) => c.status === 'pending');
+  const activeProducts = products.filter((p) => p.isActive);
+  const lowStockVariants = activeProducts.flatMap((product) =>
     product.variants
       .filter((v) => v.stockQty <= v.reorderLevel)
       .map((v) => ({ ...v, productTitle: product.title }))
@@ -60,69 +188,69 @@ export default async function AdminConsolePage() {
         </div>
       </div>
 
-      {/* Wholesale Company Approval Queue */}
+      {/* Wholesale Company Approval Queue (suspended accounts hidden automatically) */}
       <section className="space-y-4">
-        <h2 className="font-display font-bold text-2xl uppercase">
-          Wholesale Partner Accounts
-        </h2>
-        <div className="border-2 border-foreground overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="bg-foreground text-background font-display uppercase tracking-[0.14em]">
-                <th className="p-3">Company</th>
-                <th className="p-3">Tax / PAN ID</th>
-                <th className="p-3">City</th>
-                <th className="p-3">Status</th>
-                <th className="p-3 text-right">Credit Limit</th>
-                <th className="p-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y-2 divide-foreground/15">
-              {companies.map((company) => (
-                <tr key={company.id}>
-                  <td className="p-3">
-                    <p className="font-bold">{company.legalName}</p>
-                    <p className="text-muted-foreground">{company.email}</p>
-                  </td>
-                  <td className="p-3 tabular-nums">{company.taxId}</td>
-                  <td className="p-3">{company.city}</td>
-                  <td className="p-3">
-                    <Badge
-                      variant={
-                        company.status === 'approved'
-                          ? 'success'
-                          : company.status === 'suspended'
-                            ? 'danger'
-                            : 'accent'
-                      }
-                    >
-                      {company.status}
-                    </Badge>
-                  </td>
-                  <td className="p-3 text-right tabular-nums">
-                    {formatCurrency(company.creditLimitNpr)}
-                  </td>
-                  <td className="p-3">
-                    <AdminCompanyActions
-                      companyId={company.id}
-                      currentStatus={company.status}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <h2 className="font-display font-bold text-2xl uppercase">
+            Wholesale Partner Accounts ({visibleCompanies.length})
+          </h2>
+          <p className="text-[11px] text-muted-foreground">
+            Suspended accounts are hidden from this active list.
+          </p>
         </div>
+        {visibleCompanies.length === 0 ? (
+          <p className="text-xs border-2 border-foreground p-4">
+            No active or pending wholesale partner accounts.
+          </p>
+        ) : (
+          <div className="border-2 border-foreground overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-foreground text-background font-display uppercase tracking-[0.14em]">
+                  <th className="p-3">Company</th>
+                  <th className="p-3">Tax / PAN ID</th>
+                  <th className="p-3">City</th>
+                  <th className="p-3">Status</th>
+                  <th className="p-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y-2 divide-foreground/15">
+                {visibleCompanies.map((company) => (
+                  <tr key={company.id}>
+                    <td className="p-3">
+                      <p className="font-bold">{company.legalName}</p>
+                      <p className="text-muted-foreground">{company.email}</p>
+                    </td>
+                    <td className="p-3 tabular-nums">{company.taxId}</td>
+                    <td className="p-3">{company.city}</td>
+                    <td className="p-3">
+                      <Badge variant={company.status === 'approved' ? 'success' : 'accent'}>
+                        {company.status}
+                      </Badge>
+                    </td>
+                    <td className="p-3">
+                      <AdminCompanyActions
+                        companyId={company.id}
+                        companyName={company.legalName}
+                        currentStatus={company.status}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       {/* Dynamic Catalog Manager */}
       <AdminAddProductForm />
 
-      {/* Full Catalog Overview */}
+      {/* Full Catalog CRUD Table */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display font-bold text-2xl uppercase">
-            Active Wholesale Catalog ({products.length} Jerseys)
+            Wholesale Catalog ({activeProducts.length} Active / {products.length} Total)
           </h2>
           <Badge variant="outline">
             {products.reduce((sum, p) => sum + p.variants.length, 0)} SKUs Total
@@ -134,17 +262,17 @@ export default async function AdminConsolePage() {
               <tr className="bg-muted border-b-2 border-foreground font-display uppercase tracking-[0.14em]">
                 <th className="p-3">Jersey</th>
                 <th className="p-3">League / Era</th>
-                <th className="p-3">Collection</th>
-                <th className="p-3">Type</th>
+                <th className="p-3 text-right">Base 10+</th>
                 <th className="p-3 text-right">Stock</th>
-                <th className="p-3 text-right">Media</th>
+                <th className="p-3 text-right">Status</th>
+                <th className="p-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y-2 divide-foreground/15">
               {products.map((p) => {
                 const totalStock = p.variants.reduce((sum, v) => sum + v.stockQty, 0);
                 return (
-                  <tr key={p.id}>
+                  <tr key={p.id} className={p.isActive ? '' : 'bg-muted/60 opacity-80'}>
                     <td className="p-3">
                       <div className="flex items-center gap-3">
                         {p.imageUrl ? (
@@ -159,25 +287,42 @@ export default async function AdminConsolePage() {
                             {p.monogram}
                           </div>
                         )}
-                        <span className="font-bold">{p.title}</span>
+                        <div className="min-w-0">
+                          <p className="font-bold">{p.title}</p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {p.collection} • {p.kitType}
+                          </p>
+                        </div>
                       </div>
                     </td>
                     <td className="p-3 whitespace-nowrap">
                       {p.category} • {p.era}
                     </td>
-                    <td className="p-3">{p.collection}</td>
-                    <td className="p-3">{p.kitType}</td>
-                    <td className="p-3 text-right font-bold tabular-nums">{totalStock} pcs</td>
-                    <td className="p-3 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <Badge variant={p.imageUrl ? 'success' : 'outline'}>
+                    <td className="p-3 text-right font-bold tabular-nums whitespace-nowrap">
+                      {formatCurrency(p.baseWholesaleNpr)}
+                    </td>
+                    <td className="p-3 text-right font-bold tabular-nums whitespace-nowrap">
+                      {totalStock} pcs
+                    </td>
+                    <td className="p-3 text-right whitespace-nowrap">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <Badge variant={p.isActive ? 'success' : 'danger'}>
+                          {p.isActive ? 'ACTIVE' : 'HIDDEN'}
+                        </Badge>
+                        <Badge variant="outline">
                           {p.imageUrl ? 'PHOTO' : 'POSTER'}
                         </Badge>
+                      </div>
+                    </td>
+                    <td className="p-3">
+                      <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                        <ProductEditorModal product={p} />
                         <ProductImageEditor
                           productId={p.id}
                           productTitle={p.title}
                           currentImageUrl={p.imageUrl ?? null}
                         />
+                        <ProductDeleteButton productId={p.id} productTitle={p.title} />
                       </div>
                     </td>
                   </tr>

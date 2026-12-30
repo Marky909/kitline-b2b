@@ -14,7 +14,8 @@ export const BRAND_CONFIG = {
     'OFFICIAL VAT INVOICES',
     'FREE FREIGHT OVER NPR 50,000',
   ],
-  headquarters: 'Kathmandu & Chitwan, Nepal',
-  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? 'wholesale@retrokit-b2b.example',
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '9779800000000',
+  headquarters: 'Kathmandu, Nepal',
+  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? 'markdangal5858@gmail.com',
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '9779845675657',
+  whatsappDisplay: '+977 9845675657',
 } as const;

@@ -820,7 +820,10 @@ flowchart LR
 | `POST /api/payments/khalti/verify` | Server | Verify `pidx` and exact paisa amount |
 | `POST /api/admin/companies/[id]/status` | Admin | Approve or suspend wholesale partner |
 | `POST /api/admin/products` | Admin | Create live jersey + 6 tiers + S–XXL SKUs |
-| `PATCH /api/admin/products/[id]` | Admin | Toggle active/featured or update `image_url` |
+| `GET /api/admin/products/[id]` | Admin | Fetch single jersey record with tiers & variant stock |
+| `PATCH /api/admin/products/[id]` | Admin | Edit jersey fields, 6 price tiers, variant stock, reorder levels & flags |
+| `DELETE /api/admin/products/[id]` | Admin | Delete unreferenced jersey or auto-archive (`is_active=false`) if ordered |
+| `POST /api/admin/products/[id]/image` | Admin | Upload jersey photo to Supabase Storage `product-images` bucket |
 | `PATCH /api/admin/variants/[id]/stock` | Admin | Adjust warehouse stock per SKU |
 
 *Table A.1: Complete REST API surface.*
@@ -835,6 +838,7 @@ flowchart LR
 | `0004_merge_profiles_update_policy.sql` | Merged overlapping `profiles` UPDATE policy (cleared Advisor warning) |
 | `0005_onboarding_trigger.sql` | Secure `on_auth_user_created` trigger hardcoding `buyer` + `pending` |
 | `0006_product_images_and_catalog.sql` | Added `image_url` column, expanded catalog to 12 jerseys / 60 SKUs |
+| `0007_product_images_storage.sql` | Public `product-images` Storage bucket with admin-only write policies |
 
 *Table B.1: Supabase PostgreSQL migration history.*
 
@@ -843,7 +847,17 @@ flowchart LR
 - **Production URL:** https://kitline-b2b.vercel.app
 - **GitHub Repository:** https://github.com/Marky909/kitline-b2b
 - **Supabase Region:** `ap-south-1` (Mumbai) · Project Ref: `spjeizofaxbdpzhfjxui`
+- **Trade Support:** `markdangal5858@gmail.com` · WhatsApp `+977 9845675657` · Kathmandu, Nepal
 - **Group Members:**
   1. Mark Dangal — `80010314`
   2. Ashok Kumar Yadav — `80010295`
   3. Nishant Nepal — `80010321`
+
+## Appendix D — Release v0.4.0 Update Log (2026-12-30)
+
+- Removed **`NET-30`** payment gateway from UI, configuration, checkout, wholesale terms, buyer portal, and Zod validation (retained read-only in PostgreSQL enum for historical invoice compatibility).
+- Updated official **Trade Support** contact details to `markdangal5858@gmail.com`, WhatsApp `+977 9845675657`, and location `Kathmandu, Nepal` across code, footer links, `.env.example`, and Vercel production environment variables.
+- Implemented **full Admin Product CRUD** inside `/admin`: Add, Edit (details, 6 bulk tiers with 1-click recalculation, per-size stock & reorder levels, active/featured toggles), Upload/Link Photo, and Delete/Auto-Archive.
+- Automatically **hid suspended wholesale accounts** from the active partner queue in `/admin` (with confirmation prompt prior to suspension).
+- Enforced **strict Admin RBAC UI & route gating**: hidden `ADMIN` nav tab and product management controls for wholesale buyer accounts and guests, plus server-side `actor.role === 'admin'` check rendering an Access Denied screen on `/admin`.
+- Fixed header currency `<select>` chevron wrapping, balanced the 3-column checkout payment selector, added mobile scrolling constraints on admin modals, and added unit tests verifying `NET_30` rejection.

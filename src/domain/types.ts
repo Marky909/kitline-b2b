@@ -20,6 +20,7 @@ export type OrderStatus =
   | 'delivered'
   | 'cancelled';
 
+// NET_30 kept only as legacy read-only type for historical DB rows; disallowed on new orders.
 export type PaymentMethod = 'BANK_TRANSFER' | 'COD' | 'ESEWA' | 'KHALTI' | 'NET_30';
 
 export type PaymentStatus = 'unpaid' | 'pending' | 'paid' | 'failed';

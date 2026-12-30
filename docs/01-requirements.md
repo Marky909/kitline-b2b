@@ -15,7 +15,7 @@ Wholesale buyers (retail boutiques, sports clubs, regional resellers, institutio
 | Persona | Goals | Pain Points |
 | --- | --- | --- |
 | **Retail Shop Owner (Buyer)** | Order full size runs quickly at best unit cost; repeat past orders; download VAT invoices | Adding one size at a time; waiting on WhatsApp for wholesale price sheets |
-| **Team / Corporate Buyer** | Request custom bulk quotes (RFQ), attach PO numbers, pay via bank transfer / Net-30 | No formal quote trail or proforma invoice PDF |
+| **Team / Corporate Buyer** | Request custom bulk quotes (RFQ), attach PO numbers, pay via Khalti / COD / bank transfer | No formal quote trail or proforma invoice PDF |
 | **Merchandising Admin** | Approve verified businesses, adjust stock/pricing tiers, process orders and quotes | Unverified accounts viewing wholesale rates; stock overselling |
 
 ## 3. Functional Requirements
@@ -32,7 +32,7 @@ Wholesale buyers (retail boutiques, sports clubs, regional resellers, institutio
 | `FR-08` | Must | **Atomic Order Creation** | Orders store server-computed unit prices, VAT (13%), freight fee, and immutable line-item snapshots while verifying and decrementing variant stock atomically. |
 | `FR-09` | Must | **Buyer Portal & Reorder** | Approved buyers view order history, quote status, printable Proforma/Tax invoices, and can re-add prior order items to their cart. |
 | `FR-10` | Must | **Admin Operations Console** | Admins review pending wholesale applications, update company status (`approved`/`suspended`), monitor low-stock SKUs, and transition order/quote states. |
-| `FR-11` | Should | **Payment Terms Support** | Supports `BANK_TRANSFER`, `COD`, `ESEWA`, `KHALTI`, and `NET_30` (for approved credit accounts) plus optional buyer PO reference. |
+| `FR-11` | Should | **Payment Terms Support** | Supports `KHALTI` (ePayment v2 / sandbox), `COD`, and `BANK_TRANSFER` plus optional buyer PO reference (`NET-30` removed in `v0.4.0`). |
 | `FR-12` | Could | **Multi-Currency Display** | Display formatting supports `NPR` (`Rs.`), `USD` (`$`), and `INR` (`₹`). Base ledger remains single-currency (`NPR`). |
 
 ## 4. Non-Functional Requirements

@@ -81,7 +81,7 @@ erDiagram
 - `company_status`: `pending` | `approved` | `suspended`
 - `quote_status`: `draft` | `submitted` | `under_review` | `quoted` | `accepted` | `rejected` | `expired` | `converted`
 - `order_status`: `pending_payment` | `confirmed` | `processing` | `shipped` | `delivered` | `cancelled`
-- `payment_method`: `BANK_TRANSFER` | `COD` | `ESEWA` | `KHALTI` | `NET_30`
+- `payment_method` (active on new orders): `KHALTI` | `COD` | `BANK_TRANSFER` *(legacy enum retains `ESEWA` / `NET_30` for historical DB compatibility only; `NET_30` removed from app checkout & validation in `v0.4.0`)*
 
 ## 3. Row-Level Security (RLS) Policy Matrix
 
@@ -117,6 +117,11 @@ All JSON responses follow a uniform envelope:
 | `POST /api/quotes` | Approved Buyer | Submit an RFQ from validated SKU quantities & target notes |
 | `POST /api/orders` | Approved Buyer | Submit PO order; recomputes tier prices, MOQ, VAT (13%), freight |
 | `POST /api/admin/companies/[id]/status` | Admin | Transition buyer company status (`approved` / `suspended`) + audit log |
+| `POST /api/admin/products` | Admin | Create new jersey with auto-generated 6 bulk price tiers & S–XXL variants |
+| `GET /api/admin/products/[id]` | Admin | Fetch single jersey record with all price tiers & variant stock |
+| `PATCH /api/admin/products/[id]` | Admin | Update jersey fields, price tiers, variant stock, reorder levels & flags |
+| `DELETE /api/admin/products/[id]` | Admin | Hard-delete unreferenced jersey or auto-archive (`is_active=false`) if ordered |
+| `POST /api/admin/products/[id]/image` | Admin | Upload jersey photo (`JPG`/`PNG`/`WEBP`, ≤ 5 MB) to Supabase Storage `product-images` |
 
 ## 5. Pricing Calculation Formula
 

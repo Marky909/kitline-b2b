@@ -284,7 +284,7 @@ export function CheckoutView({
                 <p className="font-display text-xs uppercase tracking-[0.14em] mb-2">
                   Payment Method
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {PAYMENT_METHODS.map((pm) => (
                     <label
                       key={pm.value}

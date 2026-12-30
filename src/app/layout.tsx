@@ -6,6 +6,7 @@ import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { MobileBottomBar } from '@/components/layout/mobile-bottom-bar';
 import { BRAND_CONFIG } from '@/config/brand';
+import { getSessionActor } from '@/lib/auth/session';
 import './globals.css';
 
 const oswald = Oswald({
@@ -36,12 +37,20 @@ export const metadata: Metadata = {
   description: BRAND_CONFIG.heroCopy,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  let isAdmin = false;
+  try {
+    const actor = await getSessionActor();
+    isAdmin = actor?.role === 'admin';
+  } catch {
+    isAdmin = false;
+  }
+
   return (
     <html lang="en" className={`${oswald.variable} ${spaceMono.variable}`}>
       <body className="min-h-screen flex flex-col bg-background text-foreground font-mono">
         <CartProvider>
-          <SiteHeader />
+          <SiteHeader isAdmin={isAdmin} />
           <main className="flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
             {children}
           </main>

@@ -7,10 +7,10 @@ export default function WholesaleProgramPage() {
   const tiers = [
     { tier: '01 — Starter', qty: '10–49 pcs / style', discount: 'Base Rate', terms: 'Khalti / COD / Bank Transfer' },
     { tier: '02 — Retail', qty: '50–99 pcs / style', discount: '8% Off Base', terms: 'Khalti / COD / Bank Transfer' },
-    { tier: '03 — Bulk', qty: '100–199 pcs / style', discount: '15% Off Base', terms: 'Khalti / Bank / Net-15' },
-    { tier: '04 — Wholesale', qty: '200–499 pcs / style', discount: '22% Off Base', terms: 'Bank / Net-15 / Net-30' },
-    { tier: '05 — Distributor', qty: '500–999 pcs / style', discount: '30% Off Base', terms: 'Net-30 Credit Terms' },
-    { tier: '06 — Factory', qty: '1,000+ pcs / style', discount: '38% Off Base', terms: 'Net-30 + Priority Freight' },
+    { tier: '03 — Bulk', qty: '100–199 pcs / style', discount: '15% Off Base', terms: 'Khalti / COD / Bank Transfer' },
+    { tier: '04 — Wholesale', qty: '200–499 pcs / style', discount: '22% Off Base', terms: 'Khalti / Bank Transfer' },
+    { tier: '05 — Distributor', qty: '500–999 pcs / style', discount: '30% Off Base', terms: 'Bank Transfer / Priority Dispatch' },
+    { tier: '06 — Factory', qty: '1,000+ pcs / style', discount: '38% Off Base', terms: 'Bank Transfer / Priority Freight' },
   ];
 
   return (

@@ -32,9 +32,4 @@ export const PAYMENT_METHODS: ReadonlyArray<{
     label: 'Bank Transfer / RTGS',
     description: 'Transfer against your Proforma Invoice prior to dispatch.',
   },
-  {
-    value: 'NET_30',
-    label: 'Net-30 Credit Terms',
-    description: 'Verified high-volume partners only. Subject to credit limit.',
-  },
 ];

@@ -45,12 +45,12 @@ export default async function AccountDashboardPage() {
           <p className="font-display font-bold text-4xl tabular-nums mt-1">{quotes.length}</p>
         </div>
         <div className="p-6">
-          <p className="text-xs uppercase text-muted-foreground">Credit Limit</p>
+          <p className="text-xs uppercase text-muted-foreground">Total Order Value</p>
           <p className="font-display font-bold text-4xl tabular-nums mt-1">
-            {formatCurrency(activeCompany?.creditLimitNpr ?? 0)}
+            {formatCurrency(orders.reduce((sum, o) => sum + o.totalNpr, 0))}
           </p>
           <p className="text-[11px] text-muted-foreground mt-1">
-            Terms: Net-{activeCompany?.paymentTermsDays ?? 0}
+            Payments: Khalti • COD • Bank Transfer
           </p>
         </div>
       </div>

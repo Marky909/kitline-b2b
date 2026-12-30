@@ -105,7 +105,7 @@ export function ProductImageEditor({
             role="dialog"
             aria-modal="true"
             aria-label={`Change photo for ${productTitle}`}
-            className="relative z-10 w-full max-w-md border-2 border-foreground bg-background"
+            className="relative z-10 w-full max-w-md max-h-[90vh] overflow-y-auto border-2 border-foreground bg-background"
           >
             <div className="bg-foreground text-background px-4 py-3 flex items-center justify-between gap-2">
               <span className="font-display font-bold text-xs uppercase tracking-[0.14em] truncate">

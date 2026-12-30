@@ -76,13 +76,13 @@ export function AdminAddProductForm() {
       }
 
       setMessage(`Added "${form.title}" with 6 bulk tiers & S–XXL stock!`);
-      setForm({
-        ...form,
+      setForm((prev) => ({
+        ...prev,
         title: '',
         slug: '',
         imageUrl: '',
         description: '',
-      });
+      }));
       router.refresh();
     } catch {
       setError('Network error creating jersey.');

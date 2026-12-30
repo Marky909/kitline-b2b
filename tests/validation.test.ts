@@ -40,4 +40,37 @@ describe('domain/validation', () => {
       }).success
     ).toBe(false);
   });
+
+  it('rejects removed NET_30 payment method and accepts KHALTI, COD, BANK_TRANSFER', () => {
+    const baseItem = [
+      {
+        productId: 'prod-1',
+        variantId: 'var-1',
+        sku: 'MILAN-07-L',
+        title: 'AC Milan 2007 Home',
+        size: 'L',
+        quantity: 10,
+      },
+    ];
+
+    expect(
+      createOrderSchema.safeParse({
+        items: baseItem,
+        paymentMethod: 'NET_30',
+        shippingAddress: 'Durbar Marg, Kathmandu',
+        shippingCity: 'Kathmandu',
+      }).success
+    ).toBe(false);
+
+    for (const method of ['KHALTI', 'COD', 'BANK_TRANSFER'] as const) {
+      expect(
+        createOrderSchema.safeParse({
+          items: baseItem,
+          paymentMethod: method,
+          shippingAddress: 'Durbar Marg, Kathmandu',
+          shippingCity: 'Kathmandu',
+        }).success
+      ).toBe(true);
+    }
+  });
 });

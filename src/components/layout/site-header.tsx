@@ -2,22 +2,25 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ShoppingBag, Building2, ShieldCheck } from 'lucide-react';
+import { ShoppingBag, Building2, ShieldCheck, ChevronDown } from 'lucide-react';
 import { BRAND_CONFIG } from '@/config/brand';
 import { useCart } from '@/components/cart/cart-context';
 import type { CurrencyCode } from '@/domain/types';
 import { cn } from '@/lib/cn';
 
-const NAV_ITEMS = [
+const BASE_NAV_ITEMS = [
   { href: '/shop', label: 'CATALOG' },
   { href: '/wholesale', label: 'WHOLESALE' },
   { href: '/account', label: 'PORTAL' },
-  { href: '/admin', label: 'ADMIN' },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ isAdmin = false }: { isAdmin?: boolean }) {
   const pathname = usePathname();
   const { totalUnits, currency, setCurrency, openDrawer } = useCart();
+
+  const navItems = isAdmin
+    ? [...BASE_NAV_ITEMS, { href: '/admin', label: 'ADMIN' }]
+    : BASE_NAV_ITEMS;
 
   return (
     <header className="sticky top-0 z-40 bg-background border-b-2 border-foreground no-print">
@@ -49,14 +52,14 @@ export function SiteHeader() {
 
         {/* Connected Bordered Tabs (Desktop) */}
         <nav aria-label="Primary" className="hidden md:flex items-center">
-          {NAV_ITEMS.map((item, index) => {
+          {navItems.map((item, index) => {
             const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'px-4 py-2 border-2 border-foreground font-display font-bold text-xs uppercase tracking-[0.16em] transition-colors flex items-center gap-1.5',
+                  'px-4 py-2 border-2 border-foreground font-display font-bold text-xs uppercase tracking-[0.16em] transition-colors flex items-center gap-1.5 whitespace-nowrap',
                   index > 0 && '-ml-[2px]',
                   isActive
                     ? 'bg-accent text-accent-foreground'
@@ -76,16 +79,22 @@ export function SiteHeader() {
           <label className="sr-only" htmlFor="currency-select">
             Display Currency
           </label>
-          <select
-            id="currency-select"
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-            className="hidden sm:block h-9 min-w-[78px] border-2 border-foreground bg-background px-2 font-display font-bold text-xs uppercase tracking-[0.1em] rounded-none cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus:bg-accent"
-          >
-            <option value="NPR">NPR</option>
-            <option value="USD">USD</option>
-            <option value="INR">INR</option>
-          </select>
+          <div className="relative hidden sm:block shrink-0">
+            <select
+              id="currency-select"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
+              className="appearance-none h-9 min-w-[74px] border-2 border-foreground bg-background pl-2.5 pr-7 font-display font-bold text-xs uppercase tracking-[0.1em] rounded-none cursor-pointer whitespace-nowrap focus:outline-none focus:bg-accent"
+            >
+              <option value="NPR">NPR</option>
+              <option value="USD">USD</option>
+              <option value="INR">INR</option>
+            </select>
+            <ChevronDown
+              className="w-3.5 h-3.5 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"
+              aria-hidden="true"
+            />
+          </div>
 
           <Link
             href="/register"

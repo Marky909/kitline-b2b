@@ -39,7 +39,7 @@ Loaded cleanly via `next/font/google`:
 
 ## 4. Layout & Structural Patterns
 
-- **Announcement Marquee**: Full-width black ribbon (`bg-foreground text-background`) scrolling B2B promos (`MOQ FROM 10 UNITS`, `TIERED PRICING UP TO 38% OFF`, `VAT INVOICES`, `NET-30 FOR VERIFIED PARTNERS`).
+- **Announcement Marquee**: Full-width black ribbon (`bg-foreground text-background`) scrolling B2B promos (`6-TIER BULK PRICING: 10 TO 1,000+ PCS`, `VERIFIED WHOLESALE ACCOUNTS ONLY`, `KHALTI & CASH ON DELIVERY`, `OFFICIAL VAT INVOICES`).
 - **Connected Bordered Nav**: Desktop header links share `2px` borders using `-ml-[2px]` so tabs form a sharp continuous grid. Hovering flips background to `#D4FF00`.
 - **Sticky Mobile Bottom Bar**: Shown below `md` (`<768px`) with 5 thumb-friendly targets: `HOME`, `CATALOG`, `BULK`, `CART`, `PORTAL`.
 - **Print Stylesheet (`@media print`)**: Proforma and VAT invoice views hide nav/footer/marquee and print crisp black-and-white grid tables cleanly on A4.

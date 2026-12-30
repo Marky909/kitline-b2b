@@ -12,7 +12,7 @@ export const orderItemInputSchema = z.object({
 export const createOrderSchema = z.object({
   items: z.array(orderItemInputSchema).min(1, 'Add at least one SKU to submit an order.'),
   poNumber: z.string().max(60).optional(),
-  paymentMethod: z.enum(['BANK_TRANSFER', 'COD', 'ESEWA', 'KHALTI', 'NET_30']),
+  paymentMethod: z.enum(['BANK_TRANSFER', 'COD', 'ESEWA', 'KHALTI']),
   shippingAddress: z.string().min(5, 'Shipping address is required.').max(250),
   shippingCity: z.string().min(2, 'City is required.').max(80),
   notes: z.string().max(500).optional(),

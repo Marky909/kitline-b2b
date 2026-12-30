@@ -12,6 +12,33 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and vers
 - Playwright end-to-end tests in CI against ephemeral Supabase stack
 - Multi-warehouse inventory allocation and partial shipment tracking
 
+## [0.4.0] - 2026-12-30
+
+### Changed
+- **Removed `NET-30` Payment Gateway** from checkout, config (`src/config/commerce.ts`), footer pills, wholesale terms, buyer portal summary, and order validation (`src/domain/validation.ts`). Historical PostgreSQL enum value remains read-only so past orders stay intact.
+- **Updated Trade Support Contact Info** across `src/config/brand.ts`, clickable footer links, `.env.example`, and Vercel production env vars:
+  - Email: `markdangal5858@gmail.com`
+  - WhatsApp: `+977 9845675657` (`https://wa.me/9779845675657`)
+  - Location: `Kathmandu, Nepal`
+- **Hidden Suspended Accounts**: `/admin` automatically hides suspended wholesale accounts from the active partner table (keeping records in PostgreSQL for historical order integrity) and requires confirmation before suspending.
+- **Checkout Payment Grid**: Updated 3-option payment selector (`Khalti`, `COD`, `Bank Transfer`) to a balanced 3-column desktop grid.
+
+### Added
+- **Full Admin Product CRUD** via `/admin`:
+  - `GET /api/admin/products/[id]` — Fetch full jersey record with all 6 tiers & variants.
+  - `PATCH /api/admin/products/[id]` — Edit title, slug, subtitle, description, fabric spec, category, collection, era, kit type, MOQ, lead time, MSRP, base wholesale rate, active/featured flags, all 6 `price_tiers` (with 1-click recalculation), and per-size `product_variants` stock & reorder levels.
+  - `DELETE /api/admin/products/[id]` — Permanently delete unreferenced jerseys; automatically archive (`is_active = false`) jerseys linked to historical orders/quotes to preserve VAT invoices.
+  - New UI components: `ProductEditorModal` (scrollable 3-tab modal) and `ProductDeleteButton`.
+
+### Security
+- **Strict Admin RBAC UI & Route Gating**: `src/app/layout.tsx` resolves session role server-side and hides the `ADMIN` nav tab from wholesale (`buyer`) accounts and guests. `src/app/admin/page.tsx` enforces server-side `actor.role === 'admin'` and renders an Access Denied panel with zero product management buttons or admin tables for non-admins.
+
+### Fixed
+- Fixed desktop header currency `<select>` chevron wrapping using `appearance-none` and a positioned `ChevronDown` icon.
+- Added mobile scroll constraint (`max-h-[90vh] overflow-y-auto`) to `ProductImageEditor` and `ProductEditorModal`.
+- Fixed stale closure state reset in `AdminAddProductForm`.
+- Updated `tests/validation.test.ts` to assert `NET_30` is rejected on new orders while `KHALTI`, `COD`, and `BANK_TRANSFER` pass.
+
 ## [0.3.0] - 2026-12-29
 
 ### Added

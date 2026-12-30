@@ -50,10 +50,26 @@ export function SiteFooter() {
           <h3 className="font-display font-bold text-sm uppercase tracking-[0.16em] text-accent mb-3">
             Trade Support
           </h3>
-          <p className="text-xs text-neutral-300 mb-2">{BRAND_CONFIG.supportEmail}</p>
-          <p className="text-xs text-neutral-300 mb-4">WhatsApp: +{BRAND_CONFIG.whatsappNumber}</p>
+          <p className="text-xs text-neutral-300 mb-2">
+            <a
+              href={`mailto:${BRAND_CONFIG.supportEmail}`}
+              className="hover:text-accent underline-offset-4 hover:underline break-all"
+            >
+              {BRAND_CONFIG.supportEmail}
+            </a>
+          </p>
+          <p className="text-xs text-neutral-300 mb-4">
+            <a
+              href={`https://wa.me/${BRAND_CONFIG.whatsappNumber.replace(/\D/g, '')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-accent underline-offset-4 hover:underline"
+            >
+              WhatsApp: {BRAND_CONFIG.whatsappDisplay}
+            </a>
+          </p>
           <div className="flex flex-wrap gap-2">
-            {['BANK TRANSFER', 'NET-30', 'ESEWA', 'KHALTI', 'COD'].map((pill) => (
+            {['BANK TRANSFER', 'KHALTI', 'COD'].map((pill) => (
               <span
                 key={pill}
                 className="border border-neutral-500 px-2 py-1 font-display text-[10px] tracking-[0.14em]"
