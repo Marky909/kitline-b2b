@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ShoppingBag, Building2, ShieldCheck, ChevronDown } from 'lucide-react';
@@ -7,6 +8,8 @@ import { BRAND_CONFIG } from '@/config/brand';
 import { useCart } from '@/components/cart/cart-context';
 import type { CurrencyCode } from '@/domain/types';
 import { cn } from '@/lib/cn';
+
+const CURRENCIES: CurrencyCode[] = ['NPR', 'USD', 'INR'];
 
 const BASE_NAV_ITEMS = [
   { href: '/shop', label: 'CATALOG' },
@@ -17,6 +20,26 @@ const BASE_NAV_ITEMS = [
 export function SiteHeader({ isAdmin = false }: { isAdmin?: boolean }) {
   const pathname = usePathname();
   const { totalUnits, currency, setCurrency, openDrawer } = useCart();
+  const [currencyOpen, setCurrencyOpen] = useState(false);
+  const currencyRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!currencyOpen) return;
+    function handleOutside(e: MouseEvent) {
+      if (currencyRef.current && !currencyRef.current.contains(e.target as Node)) {
+        setCurrencyOpen(false);
+      }
+    }
+    function handleEsc(e: KeyboardEvent) {
+      if (e.key === 'Escape') setCurrencyOpen(false);
+    }
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [currencyOpen]);
 
   const navItems = isAdmin
     ? [...BASE_NAV_ITEMS, { href: '/admin', label: 'ADMIN' }]
@@ -76,24 +99,51 @@ export function SiteHeader({ isAdmin = false }: { isAdmin?: boolean }) {
 
         {/* Utilities */}
         <div className="flex items-center gap-2">
-          <label className="sr-only" htmlFor="currency-select">
-            Display Currency
-          </label>
-          <div className="relative hidden sm:block shrink-0">
-            <select
+          <div ref={currencyRef} className="relative hidden sm:block shrink-0">
+            <button
               id="currency-select"
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-              className="appearance-none h-9 min-w-[74px] border-2 border-foreground bg-background pl-2.5 pr-7 font-display font-bold text-xs uppercase tracking-[0.1em] rounded-none cursor-pointer whitespace-nowrap focus:outline-none focus:bg-accent"
+              type="button"
+              aria-haspopup="listbox"
+              aria-expanded={currencyOpen}
+              aria-label={`Display currency: ${currency}`}
+              onClick={() => setCurrencyOpen((v) => !v)}
+              className="inline-flex h-9 items-center justify-between gap-1.5 min-w-[72px] border-2 border-foreground bg-background px-2.5 font-display font-bold text-xs uppercase tracking-[0.1em] hover:bg-accent transition-colors whitespace-nowrap"
             >
-              <option value="NPR">NPR</option>
-              <option value="USD">USD</option>
-              <option value="INR">INR</option>
-            </select>
-            <ChevronDown
-              className="w-3.5 h-3.5 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"
-              aria-hidden="true"
-            />
+              <span>{currency}</span>
+              <ChevronDown
+                className={cn('w-3.5 h-3.5 shrink-0 transition-transform', currencyOpen && 'rotate-180')}
+                aria-hidden="true"
+              />
+            </button>
+            {currencyOpen && (
+              <ul
+                role="listbox"
+                aria-label="Select display currency"
+                className="absolute right-0 top-[calc(100%+4px)] z-50 min-w-[72px] w-full border-2 border-foreground bg-background divide-y-2 divide-foreground/15"
+              >
+                {CURRENCIES.map((code) => (
+                  <li key={code}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={currency === code}
+                      onClick={() => {
+                        setCurrency(code);
+                        setCurrencyOpen(false);
+                      }}
+                      className={cn(
+                        'w-full text-left px-2.5 py-2 font-display font-bold text-xs uppercase tracking-[0.1em] transition-colors',
+                        currency === code
+                          ? 'bg-accent text-accent-foreground'
+                          : 'bg-background hover:bg-foreground hover:text-background'
+                      )}
+                    >
+                      {code}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <Link
