@@ -74,7 +74,7 @@ npm run verify     # typecheck + lint + test + build
 
 ---
 
-## Documentation
+## Documentations
 
 | Doc | Summary |
 | --- | --- |
